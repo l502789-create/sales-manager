@@ -1,340 +1,1074 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>영업관리 V3</title>
-<meta name="description" content="매장·업무·특이사항을 기록하는 간단한 영업관리 앱. 데이터는 이 기기의 브라우저에만 저장됩니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="매장·업무·특이사항을 기록하는 영업관리 앱. 데이터는 이 기기의 브라우저에만 저장됩니다.">
+<meta name="theme-color" content="#2f6fed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="영업관리">
-<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%EC%98%81%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>영업관리 V3</title>
 <style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--card:#fff;--line:#d9e2f0;--accent:#2f6fed;--text:#172033;--muted:#6c7a92;--today:#e53935;--overdue:#f59e0b;--done:#e5e7eb}
 *{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif;max-width:900px;margin:auto;padding:12px 12px 48px;color:#111;background:#f6f7f9;-webkit-text-size-adjust:100%}
-h2{font-size:1.2rem;margin:6px 0 14px}
-.card{border:1px solid #dcdfe4;border-radius:12px;padding:12px;margin:12px 0;background:#fff}
-h3{font-size:.98rem;margin:0 0 8px;color:#333}
-input,textarea,select,button{width:100%;padding:11px;margin:4px 0;box-sizing:border-box;font-size:16px;font-family:inherit;border:1px solid #c9ccd2;border-radius:9px;background:#fff;color:#111}
-textarea{min-height:64px;resize:vertical}
-button{background:#2563eb;color:#fff;border:1px solid #2563eb;font-weight:600;cursor:pointer}
-button:active{opacity:.8}
-button.mini{width:auto;padding:6px 12px;font-size:13px;margin:6px 0 0;background:#f1f3f7;color:#333;border:1px solid #cfd3da;font-weight:500}
-.row{display:flex;gap:6px;margin:4px 0}
-.row button{flex:1;background:#f1f3f7;color:#333;border:1px solid #cfd3da;font-weight:500}
-.row button.active{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
-.task{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
-.task:last-child{border-bottom:0}
-.task input[type=checkbox]{width:22px;height:22px;min-width:22px;margin:2px 0 0;accent-color:#2563eb}
-.task .body{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:break-word}
-.task .head{font-weight:700}
-.task .meta{color:#777;font-size:12.5px;margin-top:3px}
-.task.done .body{color:#999}
-.task.done .head{text-decoration:line-through}
-#summary{font-size:14.5px;line-height:1.5}
-.hint{color:#777;font-size:12.5px;margin:8px 0 0;line-height:1.5}
-.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:5px;background:#eef2ff;color:#2540a8}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+.app{max-width:960px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.hero{padding:18px}
+.section-card{padding:0;overflow:hidden}
+.section-toggle{width:100%;text-align:left;background:linear-gradient(90deg,#eef3ff,#f8fbff);color:var(--accent);font-weight:700;border:none;border-radius:0;padding:16px 14px;min-height:48px}
+.section-panel{max-height:0;overflow:hidden;transition:max-height .3s ease,opacity .3s ease;opacity:0}
+.section-card.open .section-panel{opacity:1}
+.section-body{padding:12px 14px 14px}
+.inner-card{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fcfdff}
+h1,h2,h3,p{margin:4px 0 8px}
+input,textarea,select,button{width:100%;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:14px}
+textarea{min-height:88px;resize:vertical}
+button{background:var(--accent);color:#fff;border:none;cursor:pointer;min-height:44px}
+button.secondary{background:#eef3ff;color:var(--accent)}
+button.ghost{background:#f5f7fb;color:var(--text);border:1px solid var(--line)}
+button.active{background:#173b7a;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row > *{flex:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.filters button{flex:1 1 90px;min-width:90px;background:#eef3ff;color:var(--accent);border:1px solid #dbe7ff;font-weight:700}
+.filters button.active{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(47,111,237,.2)}
+.summary-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 12px}
+.summary-box{padding:10px;border:1px solid var(--line);border-radius:10px;background:#f9fbff;text-align:center}
+.task{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fcfdff}
+.task.today{border-color:var(--today);background:#fff4f4}
+.task.overdue{border-color:var(--overdue);background:#fff8e8}
+.task.done{opacity:.8;background:var(--done)}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef3ff;color:var(--accent);font-size:12px;margin-right:6px}
+.small{color:var(--muted);font-size:12px}
+.status{padding:8px 10px;border-radius:10px;background:#eef3ff;color:var(--accent);margin:8px 0;font-size:13px}
+.autocomplete-box{position:fixed;z-index:1200;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:220px;overflow:auto}
+.autocomplete-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid #f0f4fb}
+.autocomplete-item:hover{background:#f7faff}
+.list-stack{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef3ff;color:var(--accent);font-size:12px;margin-right:6px}
+@media (max-width:700px){.app{padding:8px}.card{padding:10px}.row{flex-direction:column}.task-head{flex-direction:column;align-items:flex-start}.filters button{width:100%;min-width:0}.summary-grid{grid-template-columns:repeat(2,1fr)}button{min-height:48px;font-size:15px}} 
 </style>
 </head>
 <body>
-<h2>영업관리 V3</h2>
+<div class="app">
+  <div class="card hero">
+    <h1>영업관리 V3</h1>
+    <p>업무 등록, 수정, 삭제, 매장 메모, 영업 스킬, 백업/복원까지 한 번에 관리합니다.</p>
+    <div id="status" class="status">데이터를 불러오는 중입니다.</div>
+  </div>
 
-<div class="card">
-<h3>오늘 업무 브리핑</h3>
-<div id="summary"></div>
-<div class="row">
-<button id="fAll" onclick="setFilter('all')">전체</button>
-<button id="fTodo" onclick="setFilter('todo')">미완료</button>
-<button id="fToday" onclick="setFilter('today')">오늘할일</button>
-<button id="fDone" onclick="setFilter('done')">완료</button>
-</div>
-</div>
+  <div class="card section-card" id="taskSection">
+    <button class="section-toggle" type="button" data-target="taskSection" aria-expanded="false">업무관리</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <form id="taskForm" onsubmit="saveTask(event)">
+          <input id="store" list="storeList" placeholder="매장명" autocomplete="off">
+          <datalist id="storeList"></datalist>
+          <textarea id="task" placeholder="업무내용"></textarea>
+          <div class="row">
+            <input id="due" type="date">
+            <select id="priority">
+              <option value="상">상</option>
+              <option value="중" selected>중</option>
+              <option value="하">하</option>
+            </select>
+          </div>
+          <div class="row">
+            <button type="submit" id="submitBtn">저장</button>
+            <button type="button" class="secondary" onclick="cancelEdit()">취소</button>
+          </div>
+        </form>
+        <div class="card inner-card">
+          <h3>검색 / 필터</h3>
+          <input id="search" list="storeList" placeholder="검색어 입력" autocomplete="off">
+          <div class="filters" role="tablist" aria-label="업무 필터">
+            <button type="button" class="filterBtn active" data-filter="all" onclick="setFilter('all')">전체</button>
+            <button type="button" class="filterBtn" data-filter="todo" onclick="setFilter('todo')">미완료</button>
+            <button type="button" class="filterBtn" data-filter="today" onclick="setFilter('today')">오늘 할 일</button>
+            <button type="button" class="filterBtn" data-filter="done" onclick="setFilter('done')">완료</button>
+          </div>
+        </div>
+        <div class="card inner-card">
+          <h3>업무 목록</h3>
+          <div id="summaryGrid" class="summary-grid"></div>
+          <div id="taskList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>업무 등록</h3>
-<input id="store" list="storesList" placeholder="매장명" autocomplete="off">
-<datalist id="storesList"></datalist>
-<textarea id="task" placeholder="업무내용"></textarea>
-<input id="due" type="date">
-<select id="priority">
-<option>상</option><option>중</option><option>하</option>
-</select>
-<button onclick="addTask()">저장</button>
-</div>
+  <div class="card section-card" id="todaySection">
+    <button class="section-toggle" type="button" data-target="todaySection" aria-expanded="false">오늘 할 일</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <div class="card inner-card">
+          <h3>오늘 할 일</h3>
+          <div id="todayTaskList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>매장 추가</h3>
-<input id="newStore" placeholder="신규 매장명" autocomplete="off">
-<button onclick="addStore()">매장 추가</button>
-</div>
+  <div class="card section-card" id="storeSection">
+    <button class="section-toggle" type="button" data-target="storeSection" aria-expanded="false">업체(매장) 관리</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <div class="card inner-card">
+          <h3>매장 추가 / 수정</h3>
+          <div class="row">
+            <input id="storeManageName" placeholder="매장명 입력" autocomplete="off">
+            <button type="button" id="storeSaveBtn" onclick="saveStore()">추가</button>
+            <button type="button" class="secondary" onclick="cancelStoreEdit()">취소</button>
+          </div>
+        </div>
+        <div class="card inner-card">
+          <h3>매장 검색</h3>
+          <input id="storeSearch" placeholder="매장 검색" autocomplete="off">
+          <button type="button" id="storeListToggleBtn" class="secondary" onclick="toggleStoreList()">등록된 업체 보기</button>
+          <div id="storeListWrapper" style="display:none">
+            <div id="storeListContainer" class="list-stack"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>매장 특이사항</h3>
-<input id="noteStore" list="storesList" placeholder="매장명" autocomplete="off" onchange="loadNote()">
-<textarea id="note" placeholder="특이사항"></textarea>
-<button onclick="saveNote()">저장</button>
-<p class="hint">매장명을 고르면 저장해 둔 특이사항이 자동으로 나옵니다.</p>
-</div>
+  <div class="card section-card" id="noteSection">
+    <button class="section-toggle" type="button" data-target="noteSection" aria-expanded="false">매장 특이사항</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <div class="card inner-card">
+          <h3>노트 관리</h3>
+          <input id="noteStore" list="storeList" placeholder="노트 매장명" autocomplete="off">
+          <textarea id="noteText" placeholder="이 매장에 대한 메모를 입력하세요."></textarea>
+          <div class="row">
+            <button type="button" id="noteSaveBtn" class="secondary" onclick="saveNote()">노트 저장</button>
+            <button type="button" class="ghost" onclick="clearNoteForm()">비우기</button>
+          </div>
+        </div>
+        <div class="card inner-card">
+          <h3>노트 검색 / 목록</h3>
+          <input id="noteSearch" placeholder="노트 검색" autocomplete="off">
+          <div id="noteList" class="list-stack"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>데이터</h3>
-<button onclick="backup()">JSON 백업 (내려받기)</button>
-<input type="file" id="restoreFile" accept=".json,application/json" onchange="restore(event)">
-<p class="hint">데이터는 이 기기의 브라우저에만 저장되고 어디로도 전송되지 않습니다. 폰을 바꾸거나 브라우저 기록을 지우기 전에 백업해 두세요.</p>
-</div>
+  <div class="card section-card" id="skillsSection">
+    <button class="section-toggle" type="button" data-target="skillsSection" aria-expanded="false">영업 스킬</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <div class="card inner-card">
+          <h3>스킬 추가 / 수정</h3>
+          <div class="row">
+            <input id="skillTitle" placeholder="스킬 제목" autocomplete="off">
+            <select id="skillCategory"></select>
+          </div>
+          <textarea id="skillContent" placeholder="영업 스킬 내용을 입력하세요."></textarea>
+          <div class="row">
+            <button type="button" id="skillSaveBtn" onclick="saveSkill()">저장</button>
+            <button type="button" class="secondary" onclick="cancelSkillEdit()">취소</button>
+            <button type="button" class="ghost" id="skillSortBtn" onclick="sortSkillsByCategory()">카테고리 정렬</button>
+          </div>
+        </div>
+        <div class="card inner-card">
+          <h3>스킬 검색 / 분류</h3>
+          <div class="row">
+            <input id="skillSearch" placeholder="스킬 검색" autocomplete="off">
+            <select id="skillFilterCategory"></select>
+          </div>
+          <div id="skillList" class="list-stack"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>검색</h3>
-<input id="search" placeholder="매장명·업무내용 검색" oninput="render()">
+  <div class="card section-card" id="backupSection">
+    <button class="section-toggle" type="button" data-target="backupSection" aria-expanded="false">백업 / 복원</button>
+    <div class="section-panel">
+      <div class="section-body">
+        <div class="card inner-card">
+          <h3>JSON 백업 / 복원</h3>
+          <textarea id="backupText" placeholder="백업 JSON이 여기에 표시됩니다."></textarea>
+          <div class="row">
+            <button type="button" class="secondary" onclick="backupData()">백업 생성</button>
+            <button type="button" class="ghost" onclick="copyBackup()">복사</button>
+            <button type="button" class="ghost" onclick="exportData()">내보내기</button>
+            <button type="button" class="ghost" onclick="document.getElementById('importFile').click()">가져오기</button>
+          </div>
+          <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(this.files[0])">
+          <div class="row">
+            <button type="button" onclick="restoreData()">복원</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-<div class="card">
-<h3>업무 목록 / 히스토리</h3>
-<div id="list"></div>
-</div>
+<div id="autocompleteBox" class="autocomplete-box"></div>
 
 <script>
-/* 저장 키: msStores / msTasks / msNotes (기존 앱과 동일) */
-var K_STORES='msStores', K_TASKS='msTasks', K_NOTES='msNotes', K_EXTRA='msExtra';
+let stores = [];
+let tasks = [];
+let notes = {};
+let skills = [];
+let editingIndex = -1;
+let editingSkillId = null;
+let editingNoteStore = null;
+let currentFilter = 'all';
+let searchQuery = '';
+let storeEditingName = '';
+let storeSearchQuery = '';
+let skillSearchQuery = '';
+let skillSortMode = 'created';
+const DEFAULT_STORES = [];
+const SKILL_CATEGORIES = ['신규영업','행사','진열','발주','클레임','협상','제품설명','거래처관리','기타'];
 
-function readJSON(key, fallback){
-  try{
-    var raw=localStorage.getItem(key);
-    if(raw===null||raw==='') return fallback;
-    var v=JSON.parse(raw);
-    return (v===null||v===undefined)?fallback:v;
-  }catch(e){ return fallback; }
+function getToday(){
+  const d = new Date();
+  const pad = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 }
 
-var stores = readJSON(K_STORES, []);
-var tasks  = readJSON(K_TASKS, []);
-var notes  = readJSON(K_NOTES, {});
-var extra  = readJSON(K_EXTRA, {});
-if(!Array.isArray(stores)) stores=[];
-if(!Array.isArray(tasks))  tasks=[];
-if(!notes || typeof notes!=='object' || Array.isArray(notes)) notes={};
-if(!extra || typeof extra!=='object' || Array.isArray(extra)) extra={};
-
-var currentFilter='all';
-
-function save(){
-  localStorage.setItem(K_STORES, JSON.stringify(stores));
-  localStorage.setItem(K_TASKS, JSON.stringify(tasks));
-  localStorage.setItem(K_NOTES, JSON.stringify(notes));
+function normalizeTask(task, index){
+  return {
+    store: task.store || '',
+    task: task.task || '',
+    due: task.due || '',
+    priority: task.priority || '중',
+    created: task.created || new Date().toLocaleDateString('ko-KR'),
+    done: Boolean(task.done),
+    id: task.id || index + 1
+  };
 }
 
-function esc(s){
-  return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+function normalizeSkill(skill, index){
+  return {
+    title: skill.title || skill.name || '',
+    category: skill.category || '기타',
+    content: skill.content || skill.detail || '',
+    created: skill.created || new Date().toLocaleDateString('ko-KR'),
+    modified: skill.modified || skill.lastModified || skill.created || new Date().toLocaleDateString('ko-KR'),
+    id: skill.id || index + 1
+  };
+}
+
+function normalizeStoreName(value){
+  return (value || '').trim();
+}
+
+function sortStoresByKorean(a, b){
+  return a.localeCompare(b, 'ko', { sensitivity: 'base' });
+}
+
+function normalizeStores(input){
+  const values = Array.isArray(input) ? input.filter(Boolean) : [];
+  return [...new Set([...DEFAULT_STORES, ...values])].filter(Boolean).sort(sortStoresByKorean);
+}
+
+function storeExists(name){
+  const target = normalizeStoreName(name).toLowerCase();
+  return stores.some(store => store.toLowerCase() === target);
+}
+
+function loadData(){
+  try {
+    const savedStores = JSON.parse(localStorage.getItem('msStores') || '[]');
+    const savedTasks = JSON.parse(localStorage.getItem('msTasks') || '[]');
+    const savedNotes = JSON.parse(localStorage.getItem('msNotes') || '{}');
+    const savedSkills = JSON.parse(localStorage.getItem('msSkills') || '[]');
+    stores = Array.isArray(savedStores) ? savedStores.filter(Boolean) : [];
+    tasks = Array.isArray(savedTasks) ? savedTasks.map(normalizeTask) : [];
+    notes = savedNotes && typeof savedNotes === 'object' ? savedNotes : {};
+    skills = Array.isArray(savedSkills) ? savedSkills.map(normalizeSkill) : [];
+  } catch (e) {
+    stores = [];
+    tasks = [];
+    notes = {};
+    skills = [];
+  }
+  stores = normalizeStores(stores);
+  saveData();
+}
+
+function saveData(){
+  stores = normalizeStores(stores);
+  localStorage.setItem('msStores', JSON.stringify(stores));
+  localStorage.setItem('msTasks', JSON.stringify(tasks));
+  localStorage.setItem('msNotes', JSON.stringify(notes));
+  localStorage.setItem('msSkills', JSON.stringify(skills));
+}
+
+function setStatus(msg){
+  const status = document.getElementById('status');
+  if (status) status.textContent = msg;
+}
+
+function populateStoreList(){
+  const datalist = document.getElementById('storeList');
+  if (!datalist) return;
+  datalist.innerHTML = stores.map(s => `<option value="${s}"></option>`).join('');
+  ['store', 'noteStore', 'search', 'storeManageName', 'storeSearch'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.setAttribute('list', 'storeList');
+      input.setAttribute('autocomplete', 'off');
+      bindAutocomplete(input);
+    }
   });
 }
 
-function todayStr(){
-  var d=new Date();
-  var p=function(n){return (n<10?'0':'')+n;};
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+function hideStoreSuggestions(){
+  const box = document.getElementById('autocompleteBox');
+  if (box) box.style.display = 'none';
 }
 
-/* 매장 자동완성 목록 갱신 */
-function refreshStoreList(){
-  var dl=document.getElementById('storesList');
-  if(!dl) return;
-  dl.innerHTML=stores.map(function(s){ return '<option value="'+esc(s)+'"></option>'; }).join('');
-}
-
-function addStore(){
-  var el=document.getElementById('newStore');
-  var s=(el.value||'').trim();
-  if(!s){ alert('매장명을 입력하세요.'); return; }
-  if(stores.indexOf(s)>-1){ alert('이미 등록된 매장입니다.'); el.value=''; return; }
-  stores.push(s);
-  save();
-  refreshStoreList();
-  el.value='';
-  alert('매장 추가 완료: '+s);
-  render();
-}
-
-function addTask(){
-  var storeEl=document.getElementById('store');
-  var taskEl=document.getElementById('task');
-  var dueEl=document.getElementById('due');
-  var priEl=document.getElementById('priority');
-  var store=(storeEl.value||'').trim();
-  var task=(taskEl.value||'').trim();
-  if(!store||!task){ alert('매장명과 업무를 입력하세요.'); return; }
-
-  tasks.unshift({
-    store:store,
-    task:task,
-    due:dueEl.value||'',
-    priority:priEl.value||'중',
-    created:new Date().toLocaleDateString(),
-    done:false
+function showStoreSuggestions(input){
+  const box = document.getElementById('autocompleteBox');
+  if (!box || !input) return;
+  const keyword = (input.value || '').trim().toLowerCase();
+  const filtered = stores.filter(store => store.toLowerCase().includes(keyword));
+  if (!keyword || !filtered.length) {
+    box.style.display = 'none';
+    return;
+  }
+  box.innerHTML = filtered.slice(0, 8).map(store => `<div class="autocomplete-item" data-value="${store}">${store}</div>`).join('');
+  box.querySelectorAll('.autocomplete-item').forEach(item => {
+    item.addEventListener('click', () => {
+      input.value = item.getAttribute('data-value');
+      hideStoreSuggestions();
+      if (input.id === 'search') {
+        searchQuery = input.value.toLowerCase();
+        renderTasks();
+      } else if (input.id === 'storeSearch') {
+        storeSearchQuery = input.value.toLowerCase();
+        renderStoreList();
+      } else if (input.id === 'storeManageName') {
+        renderStoreList();
+      } else {
+        loadNoteForStore(input.value);
+      }
+    });
   });
-  if(stores.indexOf(store)<0){ stores.push(store); }
-  save();
-  storeEl.value='';
-  taskEl.value='';
-  dueEl.value='';
-  priEl.selectedIndex=0;
-  refreshStoreList();
-  render();
+  const rect = input.getBoundingClientRect();
+  box.style.display = 'block';
+  box.style.left = rect.left + 'px';
+  box.style.top = (rect.bottom + 6) + 'px';
+  box.style.width = rect.width + 'px';
 }
 
-function editTask(i){
-  var t=tasks[i];
-  if(!t) return;
-  var s=prompt('매장', t.store); if(s===null) return;
-  var k=prompt('업무', t.task); if(k===null) return;
-  t.store=String(s).trim();
-  t.task=String(k);
-  if(t.store && stores.indexOf(t.store)<0){ stores.push(t.store); save(); }
-  save();
-  refreshStoreList();
-  render();
-}
-
-function toggle(i){
-  if(!tasks[i]) return;
-  tasks[i].done=!tasks[i].done;
-  save();
-  render();
-}
-
-function setFilter(f){ currentFilter=f; render(); }
-
-function render(){
-  var searchEl=document.getElementById('search');
-  var q=(searchEl && searchEl.value ? searchEl.value : '').toLowerCase();
-  var html='';
-  var active=0, todayCnt=0;
-  var today=todayStr();
-
-  tasks.forEach(function(t,i){
-    if(currentFilter==='todo' && t.done) return;
-    if(currentFilter==='done' && !t.done) return;
-    if(currentFilter==='today'){ if(t.done || (t.due && t.due!==today)) return; }
-    if(q && ((t.store||'')+(t.task||'')).toLowerCase().indexOf(q)<0) return;
-
-    if(!t.done){ active++; if(!t.due || t.due===today) todayCnt++; }
-
-    html += '<div class="task'+(t.done?' done':'')+'">'
-      + '<input type="checkbox" '+(t.done?'checked':'')+' onclick="toggle('+i+')" aria-label="완료">'
-      + '<div class="body">'
-      + '<div class="head"><span class="badge">'+esc(t.priority||'-')+'</span>'+esc(t.store)+'</div>'
-      + '<div class="text">'+esc(t.task).replace(/\n/g,'<br>')+'</div>'
-      + '<div class="meta">등록일 '+(esc(t.created)||'-')+' | 마감일 '+(esc(t.due)||'-')+'</div>'
-      + '<button class="mini" onclick="editTask('+i+')">수정</button>'
-      + '</div></div>';
+function bindAutocomplete(input){
+  if (!input || input.dataset.bound === 'true') return;
+  input.dataset.bound = 'true';
+  input.addEventListener('focus', () => showStoreSuggestions(input));
+  input.addEventListener('input', (event) => {
+    const target = event.target;
+    if (target.id === 'search') {
+      searchQuery = target.value.toLowerCase();
+      renderTasks();
+    } else if (target.id === 'storeSearch') {
+      storeSearchQuery = target.value.toLowerCase();
+      renderStoreList();
+    } else if (target.id === 'store' || target.id === 'noteStore') {
+      loadNoteForStore(target.value);
+    } else if (target.id === 'storeManageName') {
+      renderStoreList();
+    }
+    showStoreSuggestions(target);
   });
-
-  var listEl=document.getElementById('list');
-  var sumEl=document.getElementById('summary');
-  if(listEl) listEl.innerHTML = html || '<div class="hint">등록된 업무가 없습니다. 위 “업무 등록”에서 추가해 보세요.</div>';
-  if(sumEl) sumEl.innerHTML = '오늘 할 일 : <b>'+todayCnt+'</b>건 / 미완료 : <b>'+active+'</b>건 / 전체 : <b>'+tasks.length+'</b>건'
-    + (stores.length? '<br><span class="hint">등록 매장 '+stores.length+'곳</span>' : '');
-
-  var map={all:'fAll',todo:'fTodo',today:'fToday',done:'fDone'};
-  Object.keys(map).forEach(function(k){
-    var b=document.getElementById(map[k]);
-    if(b){ if(k===currentFilter) b.classList.add('active'); else b.classList.remove('active'); }
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      hideStoreSuggestions();
+    }
   });
 }
 
-/* 매장 특이사항 */
-function loadNote(){
-  var el=document.getElementById('noteStore');
-  var s=(el.value||'').trim();
-  document.getElementById('note').value = (notes[s]!==undefined ? notes[s] : '');
+function resetForm(){
+  editingIndex = -1;
+  document.getElementById('taskForm').reset();
+  document.getElementById('priority').value = '중';
+  document.getElementById('due').value = '';
+  document.getElementById('submitBtn').textContent = '저장';
+  document.getElementById('store').focus();
+}
+
+function ensureStore(storeName){
+  const value = normalizeStoreName(storeName);
+  if (!value) return '';
+  if (!storeExists(value)) {
+    stores.unshift(value);
+  }
+  return value;
+}
+
+function saveTask(e){
+  if (e) e.preventDefault();
+  const store = ensureStore(document.getElementById('store').value);
+  const taskText = document.getElementById('task').value.trim();
+  const due = document.getElementById('due').value;
+  const priority = document.getElementById('priority').value;
+  if (!store || !taskText) {
+    setStatus('매장명과 업무 내용을 입력하세요.');
+    return;
+  }
+  const payload = {
+    store,
+    task: taskText,
+    due,
+    priority,
+    created: new Date().toLocaleDateString('ko-KR'),
+    done: editingIndex >= 0 ? tasks[editingIndex].done : false
+  };
+  if (editingIndex >= 0) {
+    tasks[editingIndex] = { ...tasks[editingIndex], ...payload, created: tasks[editingIndex].created };
+    setStatus('업무가 수정되었습니다.');
+  } else {
+    tasks.unshift(payload);
+    setStatus('업무가 등록되었습니다.');
+  }
+  saveData();
+  populateStoreList();
+  resetForm();
+  renderAll();
+}
+
+function editTask(index){
+  const item = tasks[index];
+  if (!item) return;
+  editingIndex = index;
+  document.getElementById('store').value = item.store || '';
+  document.getElementById('task').value = item.task || '';
+  document.getElementById('due').value = item.due || '';
+  document.getElementById('priority').value = item.priority || '중';
+  document.getElementById('submitBtn').textContent = '수정 저장';
+  document.getElementById('store').focus();
+  loadNoteForStore(item.store || '');
+  setStatus('수정할 업무를 불러왔습니다.');
+}
+
+function deleteTask(index){
+  if (!confirm('이 업무를 삭제할까요?')) return;
+  tasks.splice(index, 1);
+  saveData();
+  renderAll();
+  setStatus('업무가 삭제되었습니다.');
+}
+
+function toggleTask(index){
+  tasks[index].done = !tasks[index].done;
+  saveData();
+  renderAll();
+}
+
+function setFilter(filter){
+  currentFilter = filter;
+  document.querySelectorAll('.filterBtn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-filter') === filter));
+  renderTasks();
+}
+
+function matchesFilter(task){
+  const today = getToday();
+  if (currentFilter === 'todo') return !task.done;
+  if (currentFilter === 'today') {
+    if (task.done) return false;
+    if (!task.due) return true;
+    return task.due === today;
+  }
+  if (currentFilter === 'done') return Boolean(task.done);
+  return true;
+}
+
+function renderDashboard(){
+  const today = getToday();
+  const totalCount = tasks.length;
+  const incompleteCount = tasks.filter(task => !task.done).length;
+  const todayCount = tasks.filter(task => !task.done && (!task.due || task.due === today)).length;
+  const doneCount = tasks.filter(task => task.done).length;
+  const container = document.getElementById('summaryGrid');
+  if (container) {
+    container.innerHTML = `
+      <div class="summary-box"><strong>전체 업무</strong><div>${totalCount}</div></div>
+      <div class="summary-box"><strong>미완료</strong><div>${incompleteCount}</div></div>
+      <div class="summary-box"><strong>오늘 할 일</strong><div>${todayCount}</div></div>
+      <div class="summary-box"><strong>완료</strong><div>${doneCount}</div></div>
+      <div class="summary-box"><strong>매장 수</strong><div>${stores.length}</div></div>
+      <div class="summary-box"><strong>스킬 수</strong><div>${skills.length}</div></div>`;
+  }
+}
+
+function renderTasks(){
+  const q = (searchQuery || '').toLowerCase();
+  const today = getToday();
+  let html = '';
+  tasks.forEach((task, index) => {
+    const haystack = `${task.store} ${task.task}`.toLowerCase();
+    if (q && !haystack.includes(q)) return;
+    if (!matchesFilter(task)) return;
+    const dueText = task.due ? (task.due === today ? '오늘' : task.due) : '마감일 없음';
+    const dueState = task.done ? 'done' : (task.due && task.due < today ? 'overdue' : (task.due === today ? 'today' : ''));
+    const taskClass = `task${dueState ? ' ' + dueState : ''}`;
+    html += `<div class="${taskClass}">
+      <div class="task-head">
+        <div>
+          <span class="badge">${task.priority || '중'}</span>
+          <strong>${task.store}</strong>
+        </div>
+        <div class="small">${task.created || '-'}</div>
+      </div>
+      <p>${task.task}</p>
+      <div class="small">마감: ${dueText} | 상태: ${task.done ? '완료' : '진행중'}</div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="secondary" onclick="toggleTask(${index})">${task.done ? '다시 열기' : '완료 처리'}</button>
+        <button type="button" class="ghost" onclick="editTask(${index})">수정</button>
+        <button type="button" class="ghost" onclick="deleteTask(${index})">삭제</button>
+      </div>
+    </div>`;
+  });
+  const taskList = document.getElementById('taskList');
+  if (taskList) taskList.innerHTML = html || '<p>표시할 업무가 없습니다.</p>';
+}
+
+function renderTodayTasks(){
+  const today = getToday();
+  const items = tasks.filter(task => !task.done && (!task.due || task.due === today));
+  const container = document.getElementById('todayTaskList');
+  if (!container) return;
+  if (!items.length) {
+    container.innerHTML = '<p>오늘 할 일이 없습니다.</p>';
+    return;
+  }
+  container.innerHTML = items.map((task) => `
+    <div class="task">
+      <div class="task-head">
+        <strong>${task.store}</strong>
+        <div class="small">${task.due || '마감일 없음'}</div>
+      </div>
+      <p>${task.task}</p>
+    </div>`).join('');
 }
 
 function saveNote(){
-  var storeEl=document.getElementById('noteStore');
-  var noteEl=document.getElementById('note');
-  var s=(storeEl.value||'').trim();
-  var v=noteEl.value||'';
-  if(!s){ alert('매장명을 입력하세요.'); return; }
-  if(v.trim()===''){ delete notes[s]; }
-  else { notes[s]=v; if(stores.indexOf(s)<0){ stores.push(s); refreshStoreList(); } }
-  save();
-  alert('저장 완료: '+s);
+  const storeName = ensureStore(document.getElementById('noteStore').value);
+  const noteText = document.getElementById('noteText').value.trim();
+  if (!storeName) {
+    setStatus('노트 저장할 매장명을 입력하세요.');
+    return;
+  }
+  notes[storeName] = noteText;
+  saveData();
+  renderNotes();
+  setStatus(`${storeName} 노트가 저장되었습니다.`);
+}
+
+function clearNoteForm(){
+  document.getElementById('noteStore').value = '';
+  document.getElementById('noteText').value = '';
+  editingNoteStore = null;
+  document.getElementById('noteSaveBtn').textContent = '노트 저장';
+  setStatus('노트 입력이 비워졌습니다.');
+}
+
+function resetStoreForm(){
+  storeEditingName = '';
+  const input = document.getElementById('storeManageName');
+  if (input) input.value = '';
+  const button = document.getElementById('storeSaveBtn');
+  if (button) button.textContent = '추가';
+  if (input) input.focus();
+}
+
+function deleteNote(storeName){
+  if (!storeName) return;
+  if (!confirm(`${storeName} 노트를 삭제할까요?`)) return;
+  delete notes[storeName];
+  saveData();
+  renderNotes();
+  setStatus(`${storeName} 노트가 삭제되었습니다.`);
+}
+
+function loadNoteForStore(storeName){
+  const name = normalizeStoreName(storeName);
+  const matchedNote = Object.entries(notes).find(([key]) => key.toLowerCase() === name.toLowerCase());
+  document.getElementById('noteText').value = name && matchedNote ? matchedNote[1] : '';
+}
+
+function renderNotes(){
+  const q = (document.getElementById('noteSearch').value || '').toLowerCase();
+  const container = document.getElementById('noteList');
+  if (!container) return;
+  const entries = Object.entries(notes).filter(([store, text]) => !q || store.toLowerCase().includes(q) || (text || '').toLowerCase().includes(q));
+  if (!entries.length) {
+    container.innerHTML = '<p>저장된 노트가 없습니다.</p>';
+    return;
+  }
+  container.innerHTML = entries.map(([store, text]) => `
+    <div class="task">
+      <div class="task-head">
+        <strong>${store}</strong>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="secondary" onclick="loadNote('${store}')">불러오기</button>
+          <button type="button" class="ghost" onclick="deleteNote('${store.replace(/'/g, "\\'")}')">삭제</button>
+        </div>
+      </div>
+      <p>${(text || '').replace(/\n/g, '<br>')}</p>
+    </div>`).join('');
+}
+
+function loadNote(storeName){
+  editingNoteStore = storeName;
+  document.getElementById('noteStore').value = storeName;
+  loadNoteForStore(storeName);
+  document.getElementById('noteSaveBtn').textContent = '노트 수정 저장';
+  setStatus(`${storeName} 노트를 불러왔습니다.`);
+}
+
+function renderStoreList(){
+  stores = normalizeStores(stores);
+  const container = document.getElementById('storeListContainer');
+  if (!container) return;
+  const q = (storeSearchQuery || '').toLowerCase();
+  const filtered = stores.filter(store => !q || store.toLowerCase().includes(q));
+  if (!filtered.length) {
+    container.innerHTML = '<p>등록된 매장이 없습니다.</p>';
+    return;
+  }
+  container.innerHTML = filtered.map(store => `
+    <div class="task">
+      <div class="task-head">
+        <strong>${store}</strong>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="secondary" onclick="editStore('${store.replace(/'/g, "\\'")}')">수정</button>
+          <button type="button" class="ghost" onclick="deleteStore('${store.replace(/'/g, "\\'")}')">삭제</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleStoreList(){
+  const wrapper = document.getElementById('storeListWrapper');
+  const button = document.getElementById('storeListToggleBtn');
+  if (!wrapper || !button) return;
+  stores = normalizeStores(stores);
+  saveData();
+  renderStoreList();
+  const visible = wrapper.style.display === 'block';
+  wrapper.style.display = visible ? 'none' : 'block';
+  button.textContent = visible ? '등록된 업체 보기' : '등록된 업체 숨기기';
+}
+
+function saveStore(){
+  const name = normalizeStoreName(document.getElementById('storeManageName').value);
+  if (!name) {
+    setStatus('매장명을 입력하세요.');
+    return;
+  }
+  if (storeEditingName) {
+    if (name.toLowerCase() === storeEditingName.toLowerCase()) {
+      resetStoreForm();
+      setStatus('기존 이름과 동일합니다.');
+      return;
+    }
+    if (storeExists(name)) {
+      setStatus('이미 등록된 매장명입니다.');
+      return;
+    }
+    const oldName = storeEditingName;
+    const oldIndex = stores.findIndex(store => store.toLowerCase() === oldName.toLowerCase());
+    if (oldIndex >= 0) {
+      stores[oldIndex] = name;
+    }
+    tasks.forEach(task => {
+      if (task.store && task.store.toLowerCase() === oldName.toLowerCase()) {
+        task.store = name;
+      }
+    });
+    const renamedNotes = {};
+    Object.entries(notes).forEach(([key, value]) => {
+      if (key && key.toLowerCase() === oldName.toLowerCase()) {
+        renamedNotes[name] = value;
+      } else {
+        renamedNotes[key] = value;
+      }
+    });
+    notes = renamedNotes;
+    setStatus(`${oldName} → ${name}으로 변경되었습니다.`);
+  } else {
+    if (storeExists(name)) {
+      setStatus('이미 등록된 매장명입니다.');
+      return;
+    }
+    stores.unshift(name);
+    setStatus(`${name} 매장이 등록되었습니다.`);
+  }
+  stores = normalizeStores(stores);
+  saveData();
+  populateStoreList();
+  renderStoreList();
+  renderAll();
+  resetStoreForm();
+}
+
+function editStore(storeName){
+  const name = normalizeStoreName(storeName);
+  if (!name) return;
+  storeEditingName = name;
+  document.getElementById('storeManageName').value = name;
+  document.getElementById('storeSaveBtn').textContent = '수정 저장';
+  document.getElementById('storeManageName').focus();
+  setStatus(`${name} 매장명을 수정합니다.`);
+}
+
+function deleteStore(storeName){
+  const name = normalizeStoreName(storeName);
+  if (!name) return;
+  const relatedTasks = tasks.filter(task => task.store && task.store.toLowerCase() === name.toLowerCase());
+  if (!confirm(`${name} 매장을 삭제할까요?`)) return;
+  if (relatedTasks.length && !confirm(`${relatedTasks.length}건의 업무가 연결되어 있습니다. 그래도 삭제할까요?`)) return;
+  stores = stores.filter(store => store.toLowerCase() !== name.toLowerCase());
+  tasks = tasks.filter(task => !(task.store && task.store.toLowerCase() === name.toLowerCase()));
+  Object.keys(notes).forEach(key => {
+    if (key.toLowerCase() === name.toLowerCase()) delete notes[key];
+  });
+  stores = normalizeStores(stores);
+  saveData();
+  populateStoreList();
+  renderStoreList();
+  renderAll();
+  resetStoreForm();
+  setStatus(`${name} 매장이 삭제되었습니다.`);
+}
+
+function cancelStoreEdit(){
+  resetStoreForm();
+  setStatus('매장 관리 입력이 취소되었습니다.');
+}
+
+function scrollToSection(sectionId){
+  const section = document.getElementById(sectionId);
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderSkillCategoryOptions(){
+  const select = document.getElementById('skillCategory');
+  if (!select) return;
+  select.innerHTML = SKILL_CATEGORIES.map(category => `<option value="${category}">${category}</option>`).join('');
+  select.value = '기타';
+  const filter = document.getElementById('skillFilterCategory');
+  if (filter) {
+    filter.innerHTML = ['전체', ...SKILL_CATEGORIES].map(category => `<option value="${category}">${category}</option>`).join('');
+  }
+}
+
+function renderSkills(){
+  const container = document.getElementById('skillList');
+  if (!container) return;
+  const q = (skillSearchQuery || '').toLowerCase();
+  const filter = document.getElementById('skillFilterCategory')?.value || '전체';
+  const filtered = skills.filter(skill => {
+    const haystack = `${skill.title || ''} ${skill.category || ''} ${skill.content || ''}`.toLowerCase();
+    const matchesQuery = !q || haystack.includes(q);
+    const matchesCategory = filter === '전체' || (skill.category || '기타') === filter;
+    return matchesQuery && matchesCategory;
+  });
+  const sorted = [...filtered].sort((a, b) => {
+    if (skillSortMode === 'category') {
+      const categoryDiff = (a.category || '').localeCompare(b.category || '');
+      if (categoryDiff !== 0) return categoryDiff;
+    }
+    return (b.modified || '').localeCompare(a.modified || '');
+  });
+  if (!sorted.length) {
+    container.innerHTML = '<p>등록된 영업 스킬이 없습니다.</p>';
+    return;
+  }
+  container.innerHTML = sorted.map(skill => `
+    <div class="task">
+      <div class="task-head">
+        <div>
+          <strong>${skill.title || '-'}</strong>
+          <div class="small">${skill.category || '기타'}</div>
+        </div>
+        <div class="small">수정: ${skill.modified || '-'}</div>
+      </div>
+      <p>${(skill.content || '').replace(/\n/g, '<br>')}</p>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="secondary" onclick="editSkill(${skill.id})">수정</button>
+        <button type="button" class="ghost" onclick="copySkill(${skill.id})">복사</button>
+        <button type="button" class="ghost" onclick="deleteSkill(${skill.id})">삭제</button>
+      </div>
+    </div>`).join('');
+}
+
+function saveSkill(){
+  const title = document.getElementById('skillTitle').value.trim();
+  const category = document.getElementById('skillCategory').value;
+  const content = document.getElementById('skillContent').value.trim();
+  if (!title || !content) {
+    setStatus('스킬 제목과 내용을 입력하세요.');
+    return;
+  }
+  const now = new Date().toLocaleDateString('ko-KR');
+  if (editingSkillId) {
+    const targetIndex = skills.findIndex(skill => String(skill.id) === String(editingSkillId));
+    if (targetIndex >= 0) {
+      skills[targetIndex] = { ...skills[targetIndex], title, category, content, modified: now };
+      setStatus('영업 스킬이 수정되었습니다.');
+    }
+  } else {
+    skills.unshift({ title, category, content, created: now, modified: now, id: Date.now() });
+    setStatus('영업 스킬이 등록되었습니다.');
+  }
+  saveData();
+  renderSkills();
+  renderDashboard();
+  cancelSkillEdit();
+}
+
+function editSkill(skillId){
+  const skill = skills.find(item => String(item.id) === String(skillId));
+  if (!skill) return;
+  editingSkillId = skill.id;
+  document.getElementById('skillTitle').value = skill.title || '';
+  document.getElementById('skillCategory').value = skill.category || '기타';
+  document.getElementById('skillContent').value = skill.content || '';
+  document.getElementById('skillSaveBtn').textContent = '수정 저장';
+  document.getElementById('skillTitle').focus();
+  setStatus('영업 스킬을 수정합니다.');
+}
+
+function copySkill(skillId){
+  const skill = skills.find(item => String(item.id) === String(skillId));
+  if (!skill) return;
+  const text = `${skill.title}\n\n${skill.content}`;
+  navigator.clipboard.writeText(text).then(() => setStatus('스킬 내용이 복사되었습니다.')).catch(() => setStatus('복사에 실패했습니다.'));
+}
+
+function deleteSkill(skillId){
+  if (!confirm('이 영업 스킬을 삭제할까요?')) return;
+  skills = skills.filter(skill => String(skill.id) !== String(skillId));
+  saveData();
+  renderSkills();
+  renderDashboard();
+  setStatus('영업 스킬이 삭제되었습니다.');
+}
+
+function cancelSkillEdit(){
+  editingSkillId = null;
+  document.getElementById('skillTitle').value = '';
+  document.getElementById('skillCategory').value = '기타';
+  document.getElementById('skillContent').value = '';
+  document.getElementById('skillSaveBtn').textContent = '저장';
+}
+
+function sortSkillsByCategory(){
+  skillSortMode = skillSortMode === 'category' ? 'created' : 'category';
+  document.getElementById('skillSortBtn').textContent = skillSortMode === 'category' ? '최신순' : '카테고리 정렬';
+  renderSkills();
+  setStatus(skillSortMode === 'category' ? '카테고리 순으로 정렬했습니다.' : '최신순으로 정렬했습니다.');
+}
+
+function mergeTaskList(existing, incoming){
+  const merged = [];
+  const seen = new Set();
+  [...existing, ...incoming].forEach(task => {
+    const normalized = normalizeTask(task, merged.length);
+    const key = normalized.id || `${normalized.store}-${normalized.task}-${normalized.due}-${normalized.created}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(normalized);
+  });
+  return merged;
+}
+
+function backupData(silent){
+  const payload = { stores, tasks, notes, skills };
+  const box = document.getElementById('backupText');
+  if (box) box.value = JSON.stringify(payload, null, 2);
+  if (!silent) setStatus('백업 JSON이 생성되었습니다.');
+}
+
+function copyBackup(){
+  const text = document.getElementById('backupText').value;
+  if (!text) {
+    setStatus('먼저 백업을 생성하세요.');
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => setStatus('클립보드에 복사되었습니다.')).catch(() => setStatus('복사에 실패했습니다.'));
+}
+
+function pickBackupValue(data, primary, legacy){
+  return data[primary] !== undefined ? data[primary] : data[legacy];
+}
+
+function restoreDataFromPayload(data){
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const storesData = pickBackupValue(data, 'stores', 'msStores');
+  const tasksData = pickBackupValue(data, 'tasks', 'msTasks');
+  const notesData = pickBackupValue(data, 'notes', 'msNotes');
+  const skillsData = pickBackupValue(data, 'skills', 'msSkills');
+  const hasData = Array.isArray(storesData) || Array.isArray(tasksData) || Array.isArray(skillsData) ||
+    (notesData && typeof notesData === 'object' && !Array.isArray(notesData));
+  if (!hasData) return false;
+  if (Array.isArray(storesData)) {
+    stores = normalizeStores(storesData);
+  }
+  if (Array.isArray(tasksData)) {
+    tasks = tasksData.map((task, index) => normalizeTask(task, index));
+  }
+  if (notesData && typeof notesData === 'object' && !Array.isArray(notesData)) {
+    notes = { ...notesData };
+  }
+  if (Array.isArray(skillsData)) {
+    skills = skillsData.map((skill, index) => normalizeSkill(skill, index));
+  }
+  saveData();
+  populateStoreList();
   render();
+  resetForm();
+  setStatus(`데이터가 복원되었습니다. (매장 ${stores.length}곳, 업무 ${tasks.length}건, 스킬 ${skills.length}건)`);
+  return true;
 }
 
-/* 백업 / 복원 */
-function backup(){
-  var d={ msStores:stores, msTasks:tasks, msNotes:notes };
-  Object.keys(extra).forEach(function(k){ if(!(k in d)) d[k]=extra[k]; });
-  var t=new Date();
-  var p=function(n){return (n<10?'0':'')+n;};
-  var name='sales_backup_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'.json';
-  var blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url;
-  a.download=name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); },1500);
+function restoreData(){
+  const text = document.getElementById('backupText').value.trim();
+  if (!text) {
+    setStatus('복원할 JSON을 먼저 붙여넣으세요.');
+    return;
+  }
+  try {
+    const data = JSON.parse(text);
+    if (!restoreDataFromPayload(data)) {
+      setStatus('백업 데이터에 매장·업무 항목이 없습니다.');
+    }
+  } catch (e) {
+    setStatus('JSON 형식이 올바르지 않습니다.');
+  }
 }
 
-function restore(e){
-  var input=e.target;
-  var f=input.files && input.files[0];
-  if(!f) return;
-  var r=new FileReader();
-  r.onload=function(){
-    var d;
-    try{ d=JSON.parse(r.result); }
-    catch(err){ alert('백업 파일을 읽을 수 없습니다. JSON 형식인지 확인해 주세요.'); input.value=''; return; }
-    if(!d || typeof d!=='object' || Array.isArray(d)){ alert('백업 파일 형식이 아닙니다.'); input.value=''; return; }
+function exportData(){
+  const payload = { stores, tasks, notes, skills };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'sales-management-backup.json';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  setStatus('백업 파일이 다운로드되었습니다.');
+}
 
-    /* 새 형식(msStores/msTasks/msNotes)과 옛 형식(stores/tasks/notes) 모두 지원 */
-    var ns = (d.msStores!==undefined? d.msStores : d.stores);
-    var nt = (d.msTasks!==undefined ? d.msTasks  : d.tasks);
-    var nn = (d.msNotes!==undefined ? d.msNotes  : d.notes);
-
-    if(!Array.isArray(ns) && !Array.isArray(nt) && (!nn || typeof nn!=='object')){
-      alert('백업 파일에 매장·업무 데이터가 없습니다.'); input.value=''; return;
+function importData(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!restoreDataFromPayload(data)) {
+        setStatus('가져오기 실패: 백업 데이터에 매장·업무 항목이 없습니다.');
+      }
+    } catch (e) {
+      setStatus('가져오기 실패: JSON 형식이 올바르지 않습니다.');
     }
-    if(!confirm('지금 이 브라우저에 있는 데이터를 백업 파일 내용으로 바꿉니다. 계속할까요?')){ input.value=''; return; }
-
-    if(Array.isArray(ns)) stores = ns.map(function(s){ return String(s); });
-    if(Array.isArray(nt)){
-      tasks = nt.map(function(t){
-        var o={};
-        if(t && typeof t==='object'){ Object.keys(t).forEach(function(k){ o[k]=t[k]; }); }
-        o.store=String((t&&t.store!==undefined&&t.store!==null)?t.store:'');
-        o.task=String((t&&t.task!==undefined&&t.task!==null)?t.task:'');
-        o.due=(t&&t.due)?String(t.due):'';
-        o.priority=(t&&t.priority)?String(t.priority):'중';
-        o.created=(t&&t.created)?String(t.created):'';
-        o.done=!!(t&&t.done);
-        return o;
-      });
-    }
-    notes = (nn && typeof nn==='object' && !Array.isArray(nn)) ? nn : {};
-
-    /* 이 앱이 모르는 항목(예: skills)은 잃지 않도록 보관 */
-    var known={msStores:1,msTasks:1,msNotes:1,stores:1,tasks:1,notes:1};
-    Object.keys(d).forEach(function(k){ if(!known[k]) extra[k]=d[k]; });
-    try{ localStorage.setItem(K_EXTRA, JSON.stringify(extra)); }catch(err){}
-
-    save();
-    refreshStoreList();
-    render();
-    input.value='';
-    alert('복원 완료 — 매장 '+stores.length+'곳, 업무 '+tasks.length+'건');
   };
-  r.readAsText(f);
+  reader.readAsText(file);
 }
 
-/* 시작 */
-refreshStoreList();
-render();
+function toggleSection(sectionId){
+  document.querySelectorAll('.section-card').forEach(card => {
+    const panel = card.querySelector('.section-panel');
+    const toggle = card.querySelector('.section-toggle');
+    if (card.id === sectionId) {
+      const isOpen = card.classList.contains('open');
+      card.classList.toggle('open', !isOpen);
+      panel.style.maxHeight = isOpen ? '0px' : (panel.scrollHeight + 40) + 'px';
+      if (toggle) toggle.setAttribute('aria-expanded', String(!isOpen));
+    } else {
+      card.classList.remove('open');
+      if (panel) panel.style.maxHeight = '0px';
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+function renderAll(){
+  renderDashboard();
+  renderTasks();
+  renderTodayTasks();
+  populateStoreList();
+  renderStoreList();
+  renderNotes();
+  renderSkills();
+  backupData(true);
+  refreshOpenPanels();
+}
+
+function refreshOpenPanels(){
+  document.querySelectorAll('.section-card.open .section-panel').forEach(panel => {
+    panel.style.maxHeight = (panel.scrollHeight + 40) + 'px';
+  });
+}
+
+function render(){
+  renderAll();
+}
+
+function clearNote(){
+  clearNoteForm();
+}
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.autocomplete-box')) {
+    hideStoreSuggestions();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.section-toggle').forEach(btn => {
+    btn.addEventListener('click', () => toggleSection(btn.getAttribute('data-target')));
+  });
+  document.querySelectorAll('.section-panel').forEach(panel => {
+    panel.style.maxHeight = '0px';
+  });
+  document.getElementById('noteSearch').addEventListener('input', renderNotes);
+  document.getElementById('skillSearch').addEventListener('input', () => {
+    skillSearchQuery = document.getElementById('skillSearch').value.toLowerCase();
+    renderSkills();
+  });
+  document.getElementById('skillFilterCategory').addEventListener('change', renderSkills);
+  document.getElementById('storeSearch').addEventListener('input', () => {
+    storeSearchQuery = document.getElementById('storeSearch').value.toLowerCase();
+    renderStoreList();
+  });
+  document.getElementById('search').addEventListener('input', (event) => {
+    searchQuery = event.target.value.toLowerCase();
+    renderTasks();
+  });
+  document.getElementById('noteStore').addEventListener('input', (event) => loadNoteForStore(event.target.value));
+  document.getElementById('storeManageName').addEventListener('input', () => renderStoreList());
+});
+
+loadData();
+renderSkillCategoryOptions();
+populateStoreList();
+resetForm();
+resetStoreForm();
+cancelSkillEdit();
+clearNoteForm();
+renderAll();
+setStatus('저장소 연결 완료. 새 업무와 스킬을 등록해 주세요.');
 </script>
 </body>
 </html>
