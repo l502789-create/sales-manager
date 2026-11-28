@@ -1,0 +1,15 @@
+{
+  "name": "영업관리 V3",
+  "short_name": "영업관리",
+  "description": "매장·업무·특이사항을 기록하는 간단한 영업관리 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

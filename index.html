@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>영업관리 V3</title>
+<meta name="description" content="매장·업무·특이사항을 기록하는 간단한 영업관리 앱. 데이터는 이 기기의 브라우저에만 저장됩니다.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="영업관리">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%EC%98%81%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif;max-width:900px;margin:auto;padding:12px 12px 48px;color:#111;background:#f6f7f9;-webkit-text-size-adjust:100%}
+h2{font-size:1.2rem;margin:6px 0 14px}
+.card{border:1px solid #dcdfe4;border-radius:12px;padding:12px;margin:12px 0;background:#fff}
+h3{font-size:.98rem;margin:0 0 8px;color:#333}
+input,textarea,select,button{width:100%;padding:11px;margin:4px 0;box-sizing:border-box;font-size:16px;font-family:inherit;border:1px solid #c9ccd2;border-radius:9px;background:#fff;color:#111}
+textarea{min-height:64px;resize:vertical}
+button{background:#2563eb;color:#fff;border:1px solid #2563eb;font-weight:600;cursor:pointer}
+button:active{opacity:.8}
+button.mini{width:auto;padding:6px 12px;font-size:13px;margin:6px 0 0;background:#f1f3f7;color:#333;border:1px solid #cfd3da;font-weight:500}
+.row{display:flex;gap:6px;margin:4px 0}
+.row button{flex:1;background:#f1f3f7;color:#333;border:1px solid #cfd3da;font-weight:500}
+.row button.active{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
+.task{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{width:22px;height:22px;min-width:22px;margin:2px 0 0;accent-color:#2563eb}
+.task .body{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:break-word}
+.task .head{font-weight:700}
+.task .meta{color:#777;font-size:12.5px;margin-top:3px}
+.task.done .body{color:#999}
+.task.done .head{text-decoration:line-through}
+#summary{font-size:14.5px;line-height:1.5}
+.hint{color:#777;font-size:12.5px;margin:8px 0 0;line-height:1.5}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:5px;background:#eef2ff;color:#2540a8}
+</style>
+</head>
+<body>
+<h2>영업관리 V3</h2>
+
+<div class="card">
+<h3>오늘 업무 브리핑</h3>
+<div id="summary"></div>
+<div class="row">
+<button id="fAll" onclick="setFilter('all')">전체</button>
+<button id="fTodo" onclick="setFilter('todo')">미완료</button>
+<button id="fToday" onclick="setFilter('today')">오늘할일</button>
+<button id="fDone" onclick="setFilter('done')">완료</button>
+</div>
+</div>
+
+<div class="card">
+<h3>업무 등록</h3>
+<input id="store" list="storesList" placeholder="매장명" autocomplete="off">
+<datalist id="storesList"></datalist>
+<textarea id="task" placeholder="업무내용"></textarea>
+<input id="due" type="date">
+<select id="priority">
+<option>상</option><option>중</option><option>하</option>
+</select>
+<button onclick="addTask()">저장</button>
+</div>
+
+<div class="card">
+<h3>매장 추가</h3>
+<input id="newStore" placeholder="신규 매장명" autocomplete="off">
+<button onclick="addStore()">매장 추가</button>
+</div>
+
+<div class="card">
+<h3>매장 특이사항</h3>
+<input id="noteStore" list="storesList" placeholder="매장명" autocomplete="off" onchange="loadNote()">
+<textarea id="note" placeholder="특이사항"></textarea>
+<button onclick="saveNote()">저장</button>
+<p class="hint">매장명을 고르면 저장해 둔 특이사항이 자동으로 나옵니다.</p>
+</div>
+
+<div class="card">
+<h3>데이터</h3>
+<button onclick="backup()">JSON 백업 (내려받기)</button>
+<input type="file" id="restoreFile" accept=".json,application/json" onchange="restore(event)">
+<p class="hint">데이터는 이 기기의 브라우저에만 저장되고 어디로도 전송되지 않습니다. 폰을 바꾸거나 브라우저 기록을 지우기 전에 백업해 두세요.</p>
+</div>
+
+<div class="card">
+<h3>검색</h3>
+<input id="search" placeholder="매장명·업무내용 검색" oninput="render()">
+</div>
+
+<div class="card">
+<h3>업무 목록 / 히스토리</h3>
+<div id="list"></div>
+</div>
+
+<script>
+/* 저장 키: msStores / msTasks / msNotes (기존 앱과 동일) */
+var K_STORES='msStores', K_TASKS='msTasks', K_NOTES='msNotes', K_EXTRA='msExtra';
+
+function readJSON(key, fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw===null||raw==='') return fallback;
+    var v=JSON.parse(raw);
+    return (v===null||v===undefined)?fallback:v;
+  }catch(e){ return fallback; }
+}
+
+var stores = readJSON(K_STORES, []);
+var tasks  = readJSON(K_TASKS, []);
+var notes  = readJSON(K_NOTES, {});
+var extra  = readJSON(K_EXTRA, {});
+if(!Array.isArray(stores)) stores=[];
+if(!Array.isArray(tasks))  tasks=[];
+if(!notes || typeof notes!=='object' || Array.isArray(notes)) notes={};
+if(!extra || typeof extra!=='object' || Array.isArray(extra)) extra={};
+
+var currentFilter='all';
+
+function save(){
+  localStorage.setItem(K_STORES, JSON.stringify(stores));
+  localStorage.setItem(K_TASKS, JSON.stringify(tasks));
+  localStorage.setItem(K_NOTES, JSON.stringify(notes));
+}
+
+function esc(s){
+  return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function todayStr(){
+  var d=new Date();
+  var p=function(n){return (n<10?'0':'')+n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+
+/* 매장 자동완성 목록 갱신 */
+function refreshStoreList(){
+  var dl=document.getElementById('storesList');
+  if(!dl) return;
+  dl.innerHTML=stores.map(function(s){ return '<option value="'+esc(s)+'"></option>'; }).join('');
+}
+
+function addStore(){
+  var el=document.getElementById('newStore');
+  var s=(el.value||'').trim();
+  if(!s){ alert('매장명을 입력하세요.'); return; }
+  if(stores.indexOf(s)>-1){ alert('이미 등록된 매장입니다.'); el.value=''; return; }
+  stores.push(s);
+  save();
+  refreshStoreList();
+  el.value='';
+  alert('매장 추가 완료: '+s);
+  render();
+}
+
+function addTask(){
+  var storeEl=document.getElementById('store');
+  var taskEl=document.getElementById('task');
+  var dueEl=document.getElementById('due');
+  var priEl=document.getElementById('priority');
+  var store=(storeEl.value||'').trim();
+  var task=(taskEl.value||'').trim();
+  if(!store||!task){ alert('매장명과 업무를 입력하세요.'); return; }
+
+  tasks.unshift({
+    store:store,
+    task:task,
+    due:dueEl.value||'',
+    priority:priEl.value||'중',
+    created:new Date().toLocaleDateString(),
+    done:false
+  });
+  if(stores.indexOf(store)<0){ stores.push(store); }
+  save();
+  storeEl.value='';
+  taskEl.value='';
+  dueEl.value='';
+  priEl.selectedIndex=0;
+  refreshStoreList();
+  render();
+}
+
+function editTask(i){
+  var t=tasks[i];
+  if(!t) return;
+  var s=prompt('매장', t.store); if(s===null) return;
+  var k=prompt('업무', t.task); if(k===null) return;
+  t.store=String(s).trim();
+  t.task=String(k);
+  if(t.store && stores.indexOf(t.store)<0){ stores.push(t.store); save(); }
+  save();
+  refreshStoreList();
+  render();
+}
+
+function toggle(i){
+  if(!tasks[i]) return;
+  tasks[i].done=!tasks[i].done;
+  save();
+  render();
+}
+
+function setFilter(f){ currentFilter=f; render(); }
+
+function render(){
+  var searchEl=document.getElementById('search');
+  var q=(searchEl && searchEl.value ? searchEl.value : '').toLowerCase();
+  var html='';
+  var active=0, todayCnt=0;
+  var today=todayStr();
+
+  tasks.forEach(function(t,i){
+    if(currentFilter==='todo' && t.done) return;
+    if(currentFilter==='done' && !t.done) return;
+    if(currentFilter==='today'){ if(t.done || (t.due && t.due!==today)) return; }
+    if(q && ((t.store||'')+(t.task||'')).toLowerCase().indexOf(q)<0) return;
+
+    if(!t.done){ active++; if(!t.due || t.due===today) todayCnt++; }
+
+    html += '<div class="task'+(t.done?' done':'')+'">'
+      + '<input type="checkbox" '+(t.done?'checked':'')+' onclick="toggle('+i+')" aria-label="완료">'
+      + '<div class="body">'
+      + '<div class="head"><span class="badge">'+esc(t.priority||'-')+'</span>'+esc(t.store)+'</div>'
+      + '<div class="text">'+esc(t.task).replace(/\n/g,'<br>')+'</div>'
+      + '<div class="meta">등록일 '+(esc(t.created)||'-')+' | 마감일 '+(esc(t.due)||'-')+'</div>'
+      + '<button class="mini" onclick="editTask('+i+')">수정</button>'
+      + '</div></div>';
+  });
+
+  var listEl=document.getElementById('list');
+  var sumEl=document.getElementById('summary');
+  if(listEl) listEl.innerHTML = html || '<div class="hint">등록된 업무가 없습니다. 위 “업무 등록”에서 추가해 보세요.</div>';
+  if(sumEl) sumEl.innerHTML = '오늘 할 일 : <b>'+todayCnt+'</b>건 / 미완료 : <b>'+active+'</b>건 / 전체 : <b>'+tasks.length+'</b>건'
+    + (stores.length? '<br><span class="hint">등록 매장 '+stores.length+'곳</span>' : '');
+
+  var map={all:'fAll',todo:'fTodo',today:'fToday',done:'fDone'};
+  Object.keys(map).forEach(function(k){
+    var b=document.getElementById(map[k]);
+    if(b){ if(k===currentFilter) b.classList.add('active'); else b.classList.remove('active'); }
+  });
+}
+
+/* 매장 특이사항 */
+function loadNote(){
+  var el=document.getElementById('noteStore');
+  var s=(el.value||'').trim();
+  document.getElementById('note').value = (notes[s]!==undefined ? notes[s] : '');
+}
+
+function saveNote(){
+  var storeEl=document.getElementById('noteStore');
+  var noteEl=document.getElementById('note');
+  var s=(storeEl.value||'').trim();
+  var v=noteEl.value||'';
+  if(!s){ alert('매장명을 입력하세요.'); return; }
+  if(v.trim()===''){ delete notes[s]; }
+  else { notes[s]=v; if(stores.indexOf(s)<0){ stores.push(s); refreshStoreList(); } }
+  save();
+  alert('저장 완료: '+s);
+  render();
+}
+
+/* 백업 / 복원 */
+function backup(){
+  var d={ msStores:stores, msTasks:tasks, msNotes:notes };
+  Object.keys(extra).forEach(function(k){ if(!(k in d)) d[k]=extra[k]; });
+  var t=new Date();
+  var p=function(n){return (n<10?'0':'')+n;};
+  var name='sales_backup_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'.json';
+  var blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); },1500);
+}
+
+function restore(e){
+  var input=e.target;
+  var f=input.files && input.files[0];
+  if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var d;
+    try{ d=JSON.parse(r.result); }
+    catch(err){ alert('백업 파일을 읽을 수 없습니다. JSON 형식인지 확인해 주세요.'); input.value=''; return; }
+    if(!d || typeof d!=='object' || Array.isArray(d)){ alert('백업 파일 형식이 아닙니다.'); input.value=''; return; }
+
+    /* 새 형식(msStores/msTasks/msNotes)과 옛 형식(stores/tasks/notes) 모두 지원 */
+    var ns = (d.msStores!==undefined? d.msStores : d.stores);
+    var nt = (d.msTasks!==undefined ? d.msTasks  : d.tasks);
+    var nn = (d.msNotes!==undefined ? d.msNotes  : d.notes);
+
+    if(!Array.isArray(ns) && !Array.isArray(nt) && (!nn || typeof nn!=='object')){
+      alert('백업 파일에 매장·업무 데이터가 없습니다.'); input.value=''; return;
+    }
+    if(!confirm('지금 이 브라우저에 있는 데이터를 백업 파일 내용으로 바꿉니다. 계속할까요?')){ input.value=''; return; }
+
+    if(Array.isArray(ns)) stores = ns.map(function(s){ return String(s); });
+    if(Array.isArray(nt)){
+      tasks = nt.map(function(t){
+        var o={};
+        if(t && typeof t==='object'){ Object.keys(t).forEach(function(k){ o[k]=t[k]; }); }
+        o.store=String((t&&t.store!==undefined&&t.store!==null)?t.store:'');
+        o.task=String((t&&t.task!==undefined&&t.task!==null)?t.task:'');
+        o.due=(t&&t.due)?String(t.due):'';
+        o.priority=(t&&t.priority)?String(t.priority):'중';
+        o.created=(t&&t.created)?String(t.created):'';
+        o.done=!!(t&&t.done);
+        return o;
+      });
+    }
+    notes = (nn && typeof nn==='object' && !Array.isArray(nn)) ? nn : {};
+
+    /* 이 앱이 모르는 항목(예: skills)은 잃지 않도록 보관 */
+    var known={msStores:1,msTasks:1,msNotes:1,stores:1,tasks:1,notes:1};
+    Object.keys(d).forEach(function(k){ if(!known[k]) extra[k]=d[k]; });
+    try{ localStorage.setItem(K_EXTRA, JSON.stringify(extra)); }catch(err){}
+
+    save();
+    refreshStoreList();
+    render();
+    input.value='';
+    alert('복원 완료 — 매장 '+stores.length+'곳, 업무 '+tasks.length+'건');
+  };
+  r.readAsText(f);
+}
+
+/* 시작 */
+refreshStoreList();
+render();
+</script>
+</body>
+</html>
