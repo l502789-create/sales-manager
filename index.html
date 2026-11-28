@@ -993,7 +993,8 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/></svg>',
     tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.6l1.7 1.7L8.9 5.1"/><path d="M12.4 6.6h7.6"/><path d="M4 13.3l1.7 1.7 3.2-3.2"/><path d="M12.4 13.3h7.6"/><path d="M4 20l1.7 1.7L8.9 18.5"/><path d="M12.4 20h7.6"/></svg>',
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.4 21 19.8H3z"/><path d="M12 9.8v4.4"/><path d="M12 17.2v.1"/></svg>',
-    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6V19a1.6 1.6 0 0 0 1.6 1.6h12.4A1.6 1.6 0 0 0 19.8 19V9.6"/><path d="M2.8 9.6 5 3.6h14l2.2 6a3.1 3.1 0 0 1-5.3 1.6 3.1 3.1 0 0 1-4.6 0 3.1 3.1 0 0 1-4.6 0 3.1 3.1 0 0 1-3.9-1.6z"/><path d="M9.4 20.6v-5.2h5.2v5.2"/></svg>'
+    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6V19a1.6 1.6 0 0 0 1.6 1.6h12.4A1.6 1.6 0 0 0 19.8 19V9.6"/><path d="M2.8 9.6 5 3.6h14l2.2 6a3.1 3.1 0 0 1-5.3 1.6 3.1 3.1 0 0 1-4.6 0 3.1 3.1 0 0 1-4.6 0 3.1 3.1 0 0 1-3.9-1.6z"/><path d="M9.4 20.6v-5.2h5.2v5.2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.6" y="8.6" width="10.8" height="10.8" rx="2.6"/><path d="M15.4 8.6V6.2a2.2 2.2 0 0 0-2.2-2.2H6.4a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h2.2"/></svg>'
   };
 
   /* ================= 날짜 (한국시간 기준) ================= */
@@ -1709,6 +1710,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         '<div class="skill-text">' + esc(s.content) + '</div>' +
         '<div class="skill-foot"><span>' + (s.modified ? '최근 수정 ' + esc(String(s.modified)) : '') + '</span>' +
           '<div class="skill-acts">' +
+            '<button class="icon-btn sm" type="button" data-copy-skill="' + vi + '" aria-label="복사">' + I.copy + '</button>' +
             '<button class="icon-btn sm" type="button" data-edit-skill="' + vi + '" aria-label="수정">' + I.pencil + '</button>' +
             '<button class="icon-btn sm danger" type="button" data-del-skill="' + vi + '" aria-label="삭제">' + I.trash + '</button>' +
           '</div>' +
@@ -2032,6 +2034,18 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         saveData();
         renderHome(); renderNotes(); renderCounts(); renderStores();
         toast('특이사항을 삭제했습니다.');
+      }
+      return;
+    }
+    if((el = e.target.closest('[data-copy-skill]'))){
+      var ci = +el.getAttribute('data-copy-skill');
+      var cs = skillView[ci] && skills[skillView[ci].i];
+      if(cs){
+        var text = (cs.title || '') + '\n\n' + (cs.content || '');
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ toast('스킬 내용을 복사했습니다.'); })
+            .catch(function(){ toast('복사에 실패했습니다.'); });
+        } else { toast('이 브라우저에서는 자동 복사를 지원하지 않습니다.'); }
       }
       return;
     }
