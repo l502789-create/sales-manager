@@ -234,6 +234,7 @@ let editingNoteStore = null;
 let currentFilter = 'all';
 let searchQuery = '';
 let storeEditingName = '';
+let storeNoticeTimer = null;
 let storeSearchQuery = '';
 let skillSearchQuery = '';
 let skillSortMode = 'created';
@@ -611,7 +612,10 @@ function clearNoteForm(){
 function resetStoreForm(){
   storeEditingName = '';
   const input = document.getElementById('storeManageName');
-  if (input) input.value = '';
+  if (input) {
+    input.value = '';
+    if (document.activeElement === input) input.blur();
+  }
   const button = document.getElementById('storeSaveBtn');
   if (button) button.textContent = '추가';
   const title = document.getElementById('storeFormTitle');
@@ -621,7 +625,23 @@ function resetStoreForm(){
     notice.style.display = 'none';
     notice.textContent = '';
   }
+  if (storeNoticeTimer) {
+    clearTimeout(storeNoticeTimer);
+    storeNoticeTimer = null;
+  }
   hideStoreSuggestions();
+}
+
+function showStoreNotice(message){
+  const notice = document.getElementById('storeEditNotice');
+  if (!notice) return;
+  notice.textContent = message;
+  notice.style.display = 'block';
+  if (storeNoticeTimer) clearTimeout(storeNoticeTimer);
+  storeNoticeTimer = setTimeout(() => {
+    storeNoticeTimer = null;
+    if (!storeEditingName) notice.style.display = 'none';
+  }, 6000);
 }
 
 function setStoreEditMode(name){
@@ -795,10 +815,18 @@ function saveStore(){
     populateStoreList();
     renderAll();
     resetStoreForm();
-    const details = [`업무 ${taskCount}건`];
+    const details = [];
+    if (taskCount) details.push(`업무 ${taskCount}건`);
     if (noteCount) details.push(`노트 ${noteCount}건`);
-    setStatus(`‘${editingName}’ → ‘${name}’(으)로 변경했습니다. ${details.join(', ')}도 함께 바뀌었습니다.`);
-    flashStoreCard(name);
+    const doneMessage = details.length
+      ? `‘${editingName}’ → ‘${name}’(으)로 변경했습니다. ${details.join(', ')}도 함께 바뀌었습니다.`
+      : `‘${editingName}’ → ‘${name}’(으)로 변경했습니다.`;
+    resetStoreForm();
+    showStoreNotice(doneMessage);
+    setStatus(doneMessage);
+    const formCard = document.getElementById('storeFormCard');
+    if (formCard && formCard.scrollIntoView) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    flashStoreCard(name, false);
     return;
   }
   if (storeExists(name)) {
@@ -811,7 +839,9 @@ function saveStore(){
   populateStoreList();
   renderAll();
   resetStoreForm();
-  setStatus(`‘${name}’ 매장을 등록했습니다.`);
+  const addMessage = `‘${name}’ 매장을 등록했습니다.`;
+  showStoreNotice(addMessage);
+  setStatus(addMessage);
   flashStoreCard(name, false);
 }
 
