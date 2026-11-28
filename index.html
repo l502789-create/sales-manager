@@ -45,6 +45,7 @@ button.active{background:#173b7a;color:#fff}
 .task.today{border-color:var(--today);background:#fff4f4}
 .task.overdue{border-color:var(--overdue);background:#fff8e8}
 .task.done{opacity:.8;background:var(--done)}
+.task.flash{outline:2px solid var(--accent);background:#eef6ff;transition:background .3s ease}
 .task-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef3ff;color:var(--accent);font-size:12px;margin-right:6px}
 .small{color:var(--muted);font-size:12px}
@@ -53,6 +54,11 @@ button.active{background:#173b7a;color:#fff}
 .autocomplete-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid #f0f4fb}
 .autocomplete-item:hover{background:#f7faff}
 .list-stack{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#storeListContainer .task{padding:8px 10px;margin:6px 0}
+#storeListContainer .task-head{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+#storeListContainer .task-head strong{flex:1 1 55%;min-width:0;word-break:break-all;line-height:1.35}
+#storeListContainer .task-head .row{flex:0 0 auto;flex-direction:row;gap:6px;margin-top:0}
+#storeListContainer .task-head .row > *{flex:0 0 auto;width:auto;min-width:62px;min-height:40px;padding:8px 10px;font-size:13px}
 .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef3ff;color:var(--accent);font-size:12px;margin-right:6px}
 @media (max-width:700px){.app{padding:8px}.card{padding:10px}.row{flex-direction:column}.task-head{flex-direction:column;align-items:flex-start}.filters button{width:100%;min-width:0}.summary-grid{grid-template-columns:repeat(2,1fr)}button{min-height:48px;font-size:15px}} 
 </style>
@@ -121,12 +127,13 @@ button.active{background:#173b7a;color:#fff}
     <button class="section-toggle" type="button" data-target="storeSection" aria-expanded="false">업체(매장) 관리</button>
     <div class="section-panel">
       <div class="section-body">
-        <div class="card inner-card">
-          <h3>매장 추가 / 수정</h3>
+        <div class="card inner-card" id="storeFormCard">
+          <h3 id="storeFormTitle">매장 추가 / 수정</h3>
+          <div class="status" id="storeEditNotice" style="display:none"></div>
           <div class="row">
-            <input id="storeManageName" placeholder="매장명 입력" autocomplete="off">
+            <input id="storeManageName" placeholder="매장명 입력" autocomplete="off" enterkeyhint="done">
             <button type="button" id="storeSaveBtn" onclick="saveStore()">추가</button>
-            <button type="button" class="secondary" onclick="cancelStoreEdit()">취소</button>
+            <button type="button" class="secondary" id="storeCancelBtn" onclick="cancelStoreEdit()">취소</button>
           </div>
         </div>
         <div class="card inner-card">
@@ -335,6 +342,10 @@ function hideStoreSuggestions(){
 function showStoreSuggestions(input){
   const box = document.getElementById('autocompleteBox');
   if (!box || !input) return;
+  if (input.id === 'storeManageName' && storeEditingName) {
+    hideStoreSuggestions();
+    return;
+  }
   const keyword = (input.value || '').trim().toLowerCase();
   const filtered = stores.filter(store => store.toLowerCase().includes(keyword));
   if (!keyword || !filtered.length) {
@@ -359,11 +370,25 @@ function showStoreSuggestions(input){
       }
     });
   });
-  const rect = input.getBoundingClientRect();
   box.style.display = 'block';
-  box.style.left = rect.left + 'px';
-  box.style.top = (rect.bottom + 6) + 'px';
+  positionAutocomplete(input);
+}
+
+function positionAutocomplete(input){
+  const box = document.getElementById('autocompleteBox');
+  if (!box || !input) return;
+  const rect = input.getBoundingClientRect();
+  if (!rect.width) return;
   box.style.width = rect.width + 'px';
+  box.style.left = rect.left + 'px';
+  const boxHeight = Math.min(box.scrollHeight || 220, 220);
+  const spaceBelow = window.innerHeight - rect.bottom - 10;
+  const spaceAbove = rect.top - 10;
+  if (spaceBelow < Math.min(boxHeight, 180) && spaceAbove > spaceBelow) {
+    box.style.top = Math.max(8, rect.top - boxHeight - 6) + 'px';
+  } else {
+    box.style.top = (rect.bottom + 6) + 'px';
+  }
 }
 
 function bindAutocomplete(input){
@@ -388,6 +413,12 @@ function bindAutocomplete(input){
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       hideStoreSuggestions();
+      return;
+    }
+    if (event.key === 'Enter' && input.id === 'storeManageName') {
+      event.preventDefault();
+      hideStoreSuggestions();
+      saveStore();
     }
   });
 }
@@ -583,7 +614,49 @@ function resetStoreForm(){
   if (input) input.value = '';
   const button = document.getElementById('storeSaveBtn');
   if (button) button.textContent = '추가';
-  if (input) input.focus();
+  const title = document.getElementById('storeFormTitle');
+  if (title) title.textContent = '매장 추가 / 수정';
+  const notice = document.getElementById('storeEditNotice');
+  if (notice) {
+    notice.style.display = 'none';
+    notice.textContent = '';
+  }
+  hideStoreSuggestions();
+}
+
+function setStoreEditMode(name){
+  storeEditingName = name;
+  const input = document.getElementById('storeManageName');
+  const button = document.getElementById('storeSaveBtn');
+  const title = document.getElementById('storeFormTitle');
+  const notice = document.getElementById('storeEditNotice');
+  if (input) input.value = name;
+  if (button) button.textContent = '수정 저장';
+  if (title) title.textContent = '매장명 수정';
+  if (notice) {
+    notice.style.display = 'block';
+    notice.textContent = `‘${name}’ 이름을 바꿉니다. 새 이름을 입력한 뒤 ‘수정 저장’을 누르세요.`;
+  }
+  hideStoreSuggestions();
+  const card = document.getElementById('storeFormCard');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (input) {
+    input.focus({ preventScroll: true });
+    try { input.setSelectionRange(0, input.value.length); } catch (e) {}
+  }
+  setStatus(`‘${name}’ 매장명을 수정합니다.`);
+}
+
+function flashStoreCard(name, scroll){
+  const cards = [...document.querySelectorAll('#storeListContainer .task')];
+  const target = cards.find(card => {
+    const label = card.querySelector('strong');
+    return label && label.textContent === name;
+  });
+  if (!target) return;
+  target.classList.add('flash');
+  if (scroll !== false && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => target.classList.remove('flash'), 2000);
 }
 
 function deleteNote(storeName){
@@ -639,6 +712,7 @@ function renderStoreList(){
   const filtered = stores.filter(store => !q || store.toLowerCase().includes(q));
   if (!filtered.length) {
     container.innerHTML = '<p>등록된 매장이 없습니다.</p>';
+    refreshOpenPanels();
     return;
   }
   container.innerHTML = filtered.map(store => `
@@ -651,6 +725,7 @@ function renderStoreList(){
         </div>
       </div>
     </div>`).join('');
+  refreshOpenPanels();
 }
 
 function toggleStoreList(){
@@ -663,68 +738,87 @@ function toggleStoreList(){
   const visible = wrapper.style.display === 'block';
   wrapper.style.display = visible ? 'none' : 'block';
   button.textContent = visible ? '등록된 업체 보기' : '등록된 업체 숨기기';
+  refreshOpenPanels();
 }
 
 function saveStore(){
-  const name = normalizeStoreName(document.getElementById('storeManageName').value);
+  const input = document.getElementById('storeManageName');
+  const name = normalizeStoreName(input ? input.value : '');
   if (!name) {
     setStatus('매장명을 입력하세요.');
+    if (input) input.focus();
     return;
   }
-  if (storeEditingName) {
-    if (name.toLowerCase() === storeEditingName.toLowerCase()) {
-      resetStoreForm();
-      setStatus('기존 이름과 동일합니다.');
+  const editingName = storeEditingName;
+  if (editingName) {
+    if (name === editingName) {
+      setStatus('기존 이름과 같습니다. 바꿀 이름을 입력해 주세요.');
+      if (input) input.focus();
       return;
     }
-    if (storeExists(name)) {
-      setStatus('이미 등록된 매장명입니다.');
+    const clash = stores.find(store => store.toLowerCase() === name.toLowerCase() && store.toLowerCase() !== editingName.toLowerCase());
+    if (clash) {
+      setStatus(`‘${name}’은(는) 이미 등록된 매장명입니다. 다른 이름을 입력하세요.`);
       return;
     }
-    const oldName = storeEditingName;
-    const oldIndex = stores.findIndex(store => store.toLowerCase() === oldName.toLowerCase());
+    const oldIndex = stores.findIndex(store => store.toLowerCase() === editingName.toLowerCase());
     if (oldIndex >= 0) {
       stores[oldIndex] = name;
+    } else {
+      stores.push(name);
     }
+    let taskCount = 0;
     tasks.forEach(task => {
-      if (task.store && task.store.toLowerCase() === oldName.toLowerCase()) {
+      if (task.store && task.store.toLowerCase() === editingName.toLowerCase()) {
         task.store = name;
+        taskCount += 1;
       }
     });
+    let noteCount = 0;
     const renamedNotes = {};
     Object.entries(notes).forEach(([key, value]) => {
-      if (key && key.toLowerCase() === oldName.toLowerCase()) {
+      if (key && key.toLowerCase() === editingName.toLowerCase()) {
         renamedNotes[name] = value;
+        noteCount += 1;
       } else {
         renamedNotes[key] = value;
       }
     });
     notes = renamedNotes;
-    setStatus(`${oldName} → ${name}으로 변경되었습니다.`);
-  } else {
-    if (storeExists(name)) {
-      setStatus('이미 등록된 매장명입니다.');
-      return;
+    const searchInput = document.getElementById('storeSearch');
+    if (searchInput && storeSearchQuery && !name.toLowerCase().includes(storeSearchQuery)) {
+      searchInput.value = '';
+      storeSearchQuery = '';
     }
-    stores.unshift(name);
-    setStatus(`${name} 매장이 등록되었습니다.`);
+    stores = normalizeStores(stores);
+    saveData();
+    populateStoreList();
+    renderAll();
+    resetStoreForm();
+    const details = [`업무 ${taskCount}건`];
+    if (noteCount) details.push(`노트 ${noteCount}건`);
+    setStatus(`‘${editingName}’ → ‘${name}’(으)로 변경했습니다. ${details.join(', ')}도 함께 바뀌었습니다.`);
+    flashStoreCard(name);
+    return;
   }
+  if (storeExists(name)) {
+    setStatus(`‘${name}’은(는) 이미 등록된 매장명입니다.`);
+    return;
+  }
+  stores.unshift(name);
   stores = normalizeStores(stores);
   saveData();
   populateStoreList();
-  renderStoreList();
   renderAll();
   resetStoreForm();
+  setStatus(`‘${name}’ 매장을 등록했습니다.`);
+  flashStoreCard(name, false);
 }
 
 function editStore(storeName){
   const name = normalizeStoreName(storeName);
   if (!name) return;
-  storeEditingName = name;
-  document.getElementById('storeManageName').value = name;
-  document.getElementById('storeSaveBtn').textContent = '수정 저장';
-  document.getElementById('storeManageName').focus();
-  setStatus(`${name} 매장명을 수정합니다.`);
+  setStoreEditMode(name);
 }
 
 function deleteStore(storeName){
@@ -986,19 +1080,45 @@ function importData(file){
   reader.readAsText(file);
 }
 
+function openPanel(card){
+  const panel = card.querySelector('.section-panel');
+  if (!panel) return;
+  panel.style.maxHeight = panel.scrollHeight + 'px';
+  let timer = null;
+  const finish = () => {
+    panel.removeEventListener('transitionend', onEnd);
+    if (timer) clearTimeout(timer);
+    if (card.classList.contains('open')) panel.style.maxHeight = 'none';
+  };
+  const onEnd = (event) => {
+    if (event.target === panel && event.propertyName === 'max-height') finish();
+  };
+  panel.addEventListener('transitionend', onEnd);
+  timer = setTimeout(finish, 450);
+}
+
+function closePanel(card){
+  const panel = card.querySelector('.section-panel');
+  if (!panel) return;
+  if (panel.style.maxHeight === 'none') {
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+    void panel.offsetHeight;
+  }
+  panel.style.maxHeight = '0px';
+}
+
 function toggleSection(sectionId){
   document.querySelectorAll('.section-card').forEach(card => {
-    const panel = card.querySelector('.section-panel');
     const toggle = card.querySelector('.section-toggle');
     if (card.id === sectionId) {
-      const isOpen = card.classList.contains('open');
-      card.classList.toggle('open', !isOpen);
-      panel.style.maxHeight = isOpen ? '0px' : (panel.scrollHeight + 40) + 'px';
-      if (toggle) toggle.setAttribute('aria-expanded', String(!isOpen));
-    } else {
+      const willOpen = !card.classList.contains('open');
+      card.classList.toggle('open', willOpen);
+      if (toggle) toggle.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) openPanel(card); else closePanel(card);
+    } else if (card.classList.contains('open')) {
       card.classList.remove('open');
-      if (panel) panel.style.maxHeight = '0px';
       if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      closePanel(card);
     }
   });
 }
@@ -1017,6 +1137,7 @@ function renderAll(){
 
 function refreshOpenPanels(){
   document.querySelectorAll('.section-card.open .section-panel').forEach(panel => {
+    if (panel.style.maxHeight === 'none') return;
     panel.style.maxHeight = (panel.scrollHeight + 40) + 'px';
   });
 }
@@ -1033,6 +1154,29 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.autocomplete-box')) {
     hideStoreSuggestions();
   }
+});
+
+document.addEventListener('touchstart', (event) => {
+  const target = event.target;
+  if (target.closest && (target.closest('.autocomplete-box') || target.closest('input'))) return;
+  hideStoreSuggestions();
+}, { passive: true });
+
+window.addEventListener('scroll', () => {
+  const box = document.getElementById('autocompleteBox');
+  if (!box || box.style.display !== 'block') return;
+  const active = document.activeElement;
+  if (active && ['store', 'noteStore', 'search', 'storeSearch', 'storeManageName'].includes(active.id)) {
+    positionAutocomplete(active);
+  } else {
+    hideStoreSuggestions();
+  }
+}, { passive: true, capture: true });
+
+window.addEventListener('resize', () => {
+  const box = document.getElementById('autocompleteBox');
+  if (!box || box.style.display !== 'block') return;
+  positionAutocomplete(document.activeElement);
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1058,6 +1202,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('noteStore').addEventListener('input', (event) => loadNoteForStore(event.target.value));
   document.getElementById('storeManageName').addEventListener('input', () => renderStoreList());
+  if (window.ResizeObserver) {
+    const panelObserver = new ResizeObserver(() => refreshOpenPanels());
+    document.querySelectorAll('.section-panel .section-body').forEach(body => panelObserver.observe(body));
+  }
 });
 
 loadData();
