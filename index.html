@@ -1912,10 +1912,10 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var hasAny = Array.isArray(sData) || Array.isArray(tData) || Array.isArray(kData) ||
       (nData && typeof nData === 'object' && !Array.isArray(nData));
     if(!hasAny) return null;
-    stores = normalizeStores(Array.isArray(sData) ? sData : stores);
-    tasks = Array.isArray(tData) ? tData.map(normalizeTask) : [];
-    notes = (nData && typeof nData === 'object' && !Array.isArray(nData)) ? normalizeNotes(nData) : {};
-    skills = Array.isArray(kData) ? kData.map(normalizeSkill) : [];
+    if(Array.isArray(sData)) stores = normalizeStores(sData);
+    if(Array.isArray(tData)) tasks = tData.map(normalizeTask);
+    if(nData && typeof nData === 'object' && !Array.isArray(nData)) notes = normalizeNotes(nData);
+    if(Array.isArray(kData)) skills = kData.map(normalizeSkill);
     saveData();
     populateStoreOptions();
     resetStoreForm();
