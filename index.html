@@ -1309,6 +1309,28 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var d = diffDays(task.due);
     return d !== null && d <= 2;
   }
+  /* 목록 기본 정렬: 마감일 최신(내림차순) → 같은 날짜는 미완료 우선 → 시간 빠른 순 → 우선순위 → 등록 순 */
+  function cmpDueLatestFirst(a, b){
+    var da = a.t.due || '', db = b.t.due || '';
+    if(da !== db){
+      if(!da) return 1;
+      if(!db) return -1;
+      return da < db ? 1 : -1;
+    }
+    if(Boolean(a.t.done) !== Boolean(b.t.done)) return a.t.done ? 1 : -1;
+    var ta = a.t.time || '', tb = b.t.time || '';
+    if(ta !== tb){
+      if(!ta) return 1;
+      if(!tb) return -1;
+      return ta < tb ? -1 : 1;
+    }
+    var ra = PRI_RANK[a.t.priority], rb = PRI_RANK[b.t.priority];
+    ra = ra === undefined ? 1 : ra;
+    rb = rb === undefined ? 1 : rb;
+    if(ra !== rb) return ra - rb;
+    return a.i - b.i;
+  }
+
   function todayList(){
     return tasks.map(function(t, i){ return { t:t, i:i }; }).filter(function(o){
       return !o.t.done && isDueToday(o.t);
@@ -1572,16 +1594,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
       var t = o.t;
       if(q && (t.store + ' ' + t.task).toLowerCase().indexOf(q) < 0) return false;
       return taskMatchesFilter(t);
-    }).sort(function(a, b){
-      if(a.t.done !== b.t.done) return a.t.done ? 1 : -1;
-      if(a.t.due !== b.t.due){
-        if(!a.t.due) return 1;
-        if(!b.t.due) return -1;
-        return a.t.due < b.t.due ? -1 : 1;
-      }
-      var ra = PRI_RANK[a.t.priority], rb = PRI_RANK[b.t.priority];
-      return ra - rb;
-    });
+    }).sort(cmpDueLatestFirst);
     var box = document.getElementById('allTaskList');
     box.innerHTML = list.length
       ? list.map(function(o){ return taskHTML(o.t, o.i, { del:true }); }).join('')
@@ -2203,12 +2216,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   function tasksOnDate(ds){
     return tasks.map(function(t, i){ return { t:t, i:i }; }).filter(function(o){
       return o.t.due === ds;
-    }).sort(function(a, b){
-      if(Boolean(a.t.done) !== Boolean(b.t.done)) return a.t.done ? 1 : -1;
-      if(Boolean(a.t.time) !== Boolean(b.t.time)) return a.t.time ? -1 : 1;
-      if(a.t.time && b.t.time && a.t.time !== b.t.time) return a.t.time < b.t.time ? -1 : 1;
-      return PRI_RANK[a.t.priority] - PRI_RANK[b.t.priority];
-    });
+    }).sort(cmpDueLatestFirst);
   }
 
   function setTaskView(view){
