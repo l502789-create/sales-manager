@@ -558,16 +558,13 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 .cal-cell.sat .cal-day{color:#2563eb}
 .cal-cell.today .cal-day{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;box-shadow:0 4px 8px -5px rgba(13,148,136,.9)}
 .cal-n{display:none;font-size:9.5px;font-weight:700;color:var(--muted-2);background:#f1f5f9;border-radius:999px;padding:1px 4px;font-variant-numeric:tabular-nums}
-.cal-chip{display:block;font-size:10.5px;font-weight:600;line-height:1.3;padding:2px 4px;border-radius:5px;background:#e0fbf4;color:#0f6b62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-chip.done{background:#f1f5f9;color:#7c8ea4}
+.cal-chips{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;overflow:hidden}
+.cal-chip{display:block;max-width:100%;min-width:0;font-size:10.5px;font-weight:600;line-height:1.3;padding:2px 4px;border-radius:5px;background:#e0fbf4;color:#0f6b62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip .ct{font-weight:700;opacity:.85;margin-right:2px;font-variant-numeric:tabular-nums}
+.cal-chip.done{background:#eef2f6;color:#8595a8}
 .cal-chip.over{background:#fdecec;color:#b3261e}
-.cal-chip.tdy{background:#fff4e5;color:#b45309}
-.cal-more{font-size:10px;font-weight:700;color:var(--muted-2);padding-left:2px}
-.cal-dots{display:none;flex-wrap:wrap;gap:3px;margin-top:auto;padding-bottom:1px}
-.cal-dots i{width:5px;height:5px;border-radius:50%;background:var(--aqua)}
-.cal-dots i.done{background:#cbd5e1}
-.cal-dots i.over{background:#f87171}
-.cal-dots i.tdy{background:#f59e0b}
+.cal-chip.tdy{background:#c9f7ed;color:#0b5750;font-weight:800}
+.cal-more{font-size:10px;font-weight:700;color:var(--muted-2);padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-day-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm)}
 .cal-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px 18px 12px;border-bottom:1px solid var(--line-2)}
 .cal-list-title{font-size:15px;font-weight:700;letter-spacing:-.02em}
@@ -617,14 +614,17 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   .seg{width:100%}
   .seg button{flex:1;height:36px;padding:0 10px}
   .seg-hint{display:none}
-  .cal-card{padding:11px 11px 13px;border-radius:16px}
+  .cal-card{padding:9px 8px 12px;border-radius:16px}
   .cal-head{margin-bottom:9px}
   .cal-title{font-size:15px;min-width:0}
-  .cal-grid{gap:3px}
-  .cal-cell{min-height:56px;padding:3px;border-radius:9px;gap:2px}
-  .cal-chip,.cal-more{display:none}
-  .cal-dots{display:flex}
-  .cal-n{display:inline-block}
+  .cal-grid{gap:2px;min-width:0}
+  .cal-cell{min-width:0;min-height:78px;padding:1px 1px 2px;border-radius:7px;gap:1px}
+  .cal-cell-top{gap:0}
+  .cal-chips{gap:2px;margin-top:1px}
+  .cal-chip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;font-size:10px;line-height:12.5px;letter-spacing:-.05em;padding:2px 2px 0;border-radius:4px}
+  .cal-chip .ct{display:none}
+  .cal-more{display:block;margin-top:auto;font-size:9px;padding-left:1px;letter-spacing:-.03em}
+  .cal-n{display:none}
   .cal-day{min-width:19px;height:19px;font-size:11.5px;border-radius:6px}
   .cal-list-head{padding:13px 14px 10px}
   .cal-list-body{padding:12px 14px 14px}
@@ -2255,6 +2255,13 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     renderCalendar();
   }
 
+  function calChipLimit(){
+    // 좁은 폰(≤430px)은 칩 2개, 태블릿·가로 모드는 3개까지, PC는 기존과 같이 2개
+    if(window.innerWidth <= 430) return 2;
+    if(window.innerWidth <= 979) return 3;
+    return 2;
+  }
+
   function renderCalendar(){
     var box = document.getElementById('taskCalendar');
     if(!box) return;
@@ -2276,26 +2283,23 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
       if(ds === today) cls.push('today');
       if(ds === calSelected) cls.push('sel');
       var chips = '';
-      var dots = '';
       if(list.length){
-        list.slice(0, 2).forEach(function(o){
+        var maxChips = calChipLimit();
+        list.slice(0, maxChips).forEach(function(o){
           var d2 = diffDays(o.t.due);
           var tone = o.t.done ? 'done' : (d2 !== null && d2 < 0 ? 'over' : (o.t.due === today ? 'tdy' : ''));
-          chips += '<span class="cal-chip ' + tone + '">' + (o.t.time ? esc(o.t.time) + ' ' : '') + esc(oneLine(o.t.task)) + '</span>';
+          var full = (o.t.time ? o.t.time + ' ' : '') + oneLine(o.t.task);
+          chips += '<span class="cal-chip ' + tone + '" title="' + esc(full) + '">' +
+            (o.t.time ? '<span class="ct">' + esc(o.t.time) + '</span>' : '') + esc(oneLine(o.t.task)) +
+          '</span>';
         });
-        if(list.length > 2) chips += '<span class="cal-more">+' + (list.length - 2) + '건</span>';
-        list.slice(0, 3).forEach(function(o){
-          var d3 = diffDays(o.t.due);
-          var tone = o.t.done ? 'done' : (d3 !== null && d3 < 0 ? 'over' : (o.t.due === today ? 'tdy' : ''));
-          dots += '<i class="' + tone + '"></i>';
-        });
+        if(list.length > maxChips) chips += '<span class="cal-more">+' + (list.length - maxChips) + '건</span>';
       }
       cells += '<div class="' + cls.join(' ') + '" role="button" tabindex="0" data-cal-date="' + ds + '" aria-label="' + dateLongLabel(ds) + ' 업무 ' + list.length + '건">' +
         '<div class="cal-cell-top"><span class="cal-day">' + d.getUTCDate() + '</span>' +
           (list.length ? '<span class="cal-n">' + list.length + '</span>' : '') +
         '</div>' +
         (chips ? '<div class="cal-chips">' + chips + '</div>' : '') +
-        (dots ? '<div class="cal-dots">' + dots + '</div>' : '') +
       '</div>';
     }
     var head = '<div class="cal-head">' +
@@ -2626,6 +2630,13 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   });
 
   /* ================= 시작 ================= */
+  var calChipBucket = (window.innerWidth <= 430 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
+  window.addEventListener('resize', function(){
+    var b = (window.innerWidth <= 430 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
+    if(b === calChipBucket) return;
+    calChipBucket = b;
+    if(taskView === 'calendar') renderCalendar();
+  });
   loadData();
   initCalendar();
   populateStoreOptions();
