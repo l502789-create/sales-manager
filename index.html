@@ -2256,8 +2256,8 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   }
 
   function calChipLimit(){
-    // 좁은 폰(≤430px)은 칩 2개, 태블릿·가로 모드는 3개까지, PC는 기존과 같이 2개
-    if(window.innerWidth <= 430) return 2;
+    // 폰(≤600px)은 칩 2개, 태블릿·가로 모드(601~979px)는 3개까지, PC는 기존과 같이 2개
+    if(window.innerWidth <= 600) return 2;
     if(window.innerWidth <= 979) return 3;
     return 2;
   }
@@ -2630,9 +2630,9 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   });
 
   /* ================= 시작 ================= */
-  var calChipBucket = (window.innerWidth <= 430 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
+  var calChipBucket = (window.innerWidth <= 600 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
   window.addEventListener('resize', function(){
-    var b = (window.innerWidth <= 430 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
+    var b = (window.innerWidth <= 600 ? 'phone' : (window.innerWidth <= 979 ? 'tablet' : 'pc'));
     if(b === calChipBucket) return;
     calChipBucket = b;
     if(taskView === 'calendar') renderCalendar();
