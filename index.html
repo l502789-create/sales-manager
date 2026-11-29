@@ -224,9 +224,19 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 .check.on{background:var(--blue);border-color:var(--blue);box-shadow:0 4px 10px -6px rgba(16,185,129,.9)}
 .check.on svg{opacity:1}
 .task-main{flex:1;min-width:0}
-.task-title{font-size:14.5px;font-weight:600;color:#16213a;line-height:1.42;letter-spacing:-.02em;word-break:keep-all}
+.task-title{font-size:14.5px;font-weight:600;color:#16213a;line-height:1.42;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}
 .task.is-done .task-title{color:#94a3b8;text-decoration:line-through;text-decoration-color:#cbd5e1}
+.task-store{display:flex;align-items:center;gap:6px;min-width:0;font-size:15px;font-weight:700;color:#0f172a;line-height:1.38;letter-spacing:-.02em}
+.task-store-ic{flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#e5f8f3;color:#0f766e}
+.task-store-ic svg{width:11.5px;height:11.5px}
+.task-store-name{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.task-text{font-size:13.5px;font-weight:500;color:#3b4a63;line-height:1.5;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:break-word;margin-top:4px}
+.task.is-done .task-store-name{color:#94a3b8}
+.task.is-done .task-store-ic{background:#f2f5f9;color:#94a3b8}
+.task.is-done .task-text{color:#94a3b8;text-decoration:line-through;text-decoration-color:#cbd5e1}
 .task-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px}
+.task-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:7px}
+.task-foot .task-meta{margin-top:0}
 .tag{
   display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;line-height:1;
   padding:5px 8px;border-radius:7px;white-space:nowrap;letter-spacing:-.01em;
@@ -240,7 +250,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 .tag.pri-high{background:#fdecec;color:#c02626}
 .tag.pri-mid{background:#fff4e5;color:#b45309}
 .tag.pri-low{background:#f1f5f9;color:#5b6b82}
-.task-actions{display:flex;align-items:center;gap:2px;margin-top:-2px}
+.task-actions{display:flex;align-items:center;gap:2px;margin-top:-2px;margin-left:auto}
 
 /* ---------- rail ---------- */
 .note-item{padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -423,8 +433,14 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   .task{padding:11px 11px 11px 14px;border-radius:12px;gap:9px}
   .task+.task{margin-top:7px}
   .task-title{font-size:13.5px}
+  .task-store{font-size:14px;gap:5px}
+  .task-store-ic{width:18px;height:18px;border-radius:5px}
+  .task-store-ic svg{width:11px;height:11px}
+  .task-text{font-size:13px;margin-top:3px}
   .tag{font-size:10.5px;padding:4px 6px;gap:3px}
   .task-meta{gap:4px;margin-top:6px}
+  .task-foot{gap:4px;margin-top:6px}
+  .task-foot .task-meta{margin-top:0}
   .check{width:21px;height:21px}
   .tabbar{
     display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:2px;
@@ -1404,21 +1420,27 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var due = dueInfo(task);
     var priCls = task.priority === '상' ? 'pri-high' : task.priority === '중' ? 'pri-mid' : 'pri-low';
     var timeTag = task.time ? '<span class="tag time">' + I.clock + esc(task.time) + '</span>' : '';
+    var storeName = (task.store || '').trim();
+    var head = storeName
+      ? '<div class="task-store"><span class="task-store-ic">' + I.store + '</span><span class="task-store-name">' + esc(storeName) + '</span></div>' +
+        '<div class="task-text">' + esc(task.task) + '</div>'
+      : '<div class="task-title">' + esc(task.task) + '</div>';
     return '<div class="task' + (task.done ? ' is-done' : '') + '" data-state="' + due.state + '">' +
       '<button class="check' + (task.done ? ' on' : '') + '" type="button" data-toggle="' + index + '" aria-pressed="' + task.done + '" aria-label="완료 처리">' + I.check + '</button>' +
       '<div class="task-main">' +
-        '<div class="task-title">' + esc(task.task) + '</div>' +
-        '<div class="task-meta">' +
-          (task.store ? '<span class="tag store">' + esc(task.store) + '</span>' : '') +
-          '<span class="tag ' + due.cls + '">' + I.calendar + due.label + '</span>' +
-          timeTag +
-          '<span class="tag ' + priCls + '">' + esc(task.priority) + '</span>' +
+        head +
+        '<div class="task-foot">' +
+          '<div class="task-meta">' +
+            '<span class="tag ' + due.cls + '">' + I.calendar + due.label + '</span>' +
+            timeTag +
+            '<span class="tag ' + priCls + '">' + esc(task.priority) + '</span>' +
+          '</div>' +
+          '<div class="task-actions">' +
+            '<button class="ics-btn" type="button" data-ics="' + index + '" title="폰 캘린더 알림(.ics) 파일로 저장" aria-label="폰 캘린더 알림 파일 내려받기"><span class="ics-emoji">📅</span><span class="ics-txt">알림</span></button>' +
+            '<button class="icon-btn sm" type="button" data-edit-task="' + index + '" aria-label="수정">' + I.pencil + '</button>' +
+            (opts.del ? '<button class="icon-btn sm danger" type="button" data-del-task="' + index + '" aria-label="삭제">' + I.trash + '</button>' : '') +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="task-actions">' +
-        '<button class="ics-btn" type="button" data-ics="' + index + '" title="폰 캘린더 알림(.ics) 파일로 저장" aria-label="폰 캘린더 알림 파일 내려받기"><span class="ics-emoji">📅</span><span class="ics-txt">알림</span></button>' +
-        '<button class="icon-btn sm" type="button" data-edit-task="' + index + '" aria-label="수정">' + I.pencil + '</button>' +
-        (opts.del ? '<button class="icon-btn sm danger" type="button" data-del-task="' + index + '" aria-label="삭제">' + I.trash + '</button>' : '') +
       '</div>' +
     '</div>';
   }
@@ -2288,7 +2310,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         list.slice(0, maxChips).forEach(function(o){
           var d2 = diffDays(o.t.due);
           var tone = o.t.done ? 'done' : (d2 !== null && d2 < 0 ? 'over' : (o.t.due === today ? 'tdy' : ''));
-          var full = (o.t.time ? o.t.time + ' ' : '') + oneLine(o.t.task);
+          var full = (o.t.store ? o.t.store + ' · ' : '') + (o.t.time ? o.t.time + ' ' : '') + oneLine(o.t.task);
           chips += '<span class="cal-chip ' + tone + '" title="' + esc(full) + '">' +
             (o.t.time ? '<span class="ct">' + esc(o.t.time) + '</span>' : '') + esc(oneLine(o.t.task)) +
           '</span>';
