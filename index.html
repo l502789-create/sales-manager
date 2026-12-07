@@ -250,6 +250,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 .tag.pri-high{background:#fdecec;color:#c02626}
 .tag.pri-mid{background:#fff4e5;color:#b45309}
 .tag.pri-low{background:#f1f5f9;color:#5b6b82}
+.tag.rec{background:#f3f6fa;color:#64748b;font-weight:600}
 .task-actions{display:flex;align-items:center;gap:2px;margin-top:-2px;margin-left:auto}
 
 /* ---------- rail ---------- */
@@ -1361,6 +1362,18 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     return null;
   }
 
+  /* 기록한 날 표시 라벨: 올해는 '12/7', 다른 해는 '25.12/7' */
+  function recordedLabel(task){
+    var day = recordedDay(task);
+    if(day === null) return '';
+    var dt = new Date(day * DAY);
+    if(isNaN(dt.getTime())) return '';
+    var y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+    if(y < 2000 || y > 2100) return '';
+    var curY = new Date(parseDate(getTodayStr())).getUTCFullYear();
+    return (y === curY ? '' : String(y).slice(2) + '.') + mo + '/' + d;
+  }
+
   /* 미완료 탭 정렬: 기록한 날 최신 → 같은 날은 배열 순서(새로 넣은 것이 위) */
   function cmpRecordedLatestFirst(a, b){
     var da = recordedDay(a.t), db = recordedDay(b.t);
@@ -1444,6 +1457,8 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var due = dueInfo(task);
     var priCls = task.priority === '상' ? 'pri-high' : task.priority === '중' ? 'pri-mid' : 'pri-low';
     var timeTag = task.time ? '<span class="tag time">' + I.clock + esc(task.time) + '</span>' : '';
+    var recLabel = recordedLabel(task);
+    var recTag = recLabel ? '<span class="tag rec" title="기록한 날">기록 ' + esc(recLabel) + '</span>' : '';
     var storeName = (task.store || '').trim();
     var head = storeName
       ? '<div class="task-store"><span class="task-store-ic">' + I.store + '</span><span class="task-store-name">' + esc(storeName) + '</span></div>' +
@@ -1456,6 +1471,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         '<div class="task-foot">' +
           '<div class="task-meta">' +
             '<span class="tag ' + due.cls + '">' + I.calendar + due.label + '</span>' +
+            recTag +
             timeTag +
             '<span class="tag ' + priCls + '">' + esc(task.priority) + '</span>' +
           '</div>' +
