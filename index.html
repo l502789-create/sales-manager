@@ -1320,10 +1320,11 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   /* ================= 파생 값 ================= */
   function openTasks(){ return tasks.filter(function(t){ return !t.done; }); }
   function isDueToday(task){ return Boolean(task && task.due) && task.due === getTodayStr(); }
-  function isDueSoon(task){
+  /* 마감 지남: 미완료이면서 마감일이 오늘보다 이전인 업무만 (오늘·임박은 제외) */
+  function isOverdue(task){
     if(!task || task.done || !task.due) return false;
     var d = diffDays(task.due);
-    return d !== null && d <= 2;
+    return d !== null && d < 0;
   }
   /* 목록 기본 정렬: 마감일 최신(내림차순) → 같은 날짜는 미완료 우선 → 시간 빠른 순 → 우선순위 → 등록 순 */
   function cmpDueLatestFirst(a, b){
@@ -1347,6 +1348,30 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     return a.i - b.i;
   }
 
+  /* 기록한 날(created)을 일 단위 숫자로: '2026. 12. 7.' / '2026-12-07' / '2026년 12월 7일' 모두 처리 */
+  function recordedDay(task){
+    if(!task) return null;
+    var m = String(task.created || '').match(/(\d{4})\D{1,4}(\d{1,2})\D{1,4}(\d{1,2})/);
+    if(m){
+      var y = +m[1], mo = +m[2], d = +m[3];
+      if(y >= 1900 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return Math.round(Date.UTC(y, mo - 1, d) / DAY);
+    }
+    var idm = String(task.id || '').match(/^t(\d{12,})$/);
+    if(idm) return Math.floor((+idm[1] + 9 * 3600 * 1000) / 86400000);
+    return null;
+  }
+
+  /* 미완료 탭 정렬: 기록한 날 최신 → 같은 날은 배열 순서(새로 넣은 것이 위) */
+  function cmpRecordedLatestFirst(a, b){
+    var da = recordedDay(a.t), db = recordedDay(b.t);
+    if(da !== db){
+      if(da === null) return 1;
+      if(db === null) return -1;
+      return db - da;
+    }
+    return a.i - b.i;
+  }
+
   function todayList(){
     return tasks.map(function(t, i){ return { t:t, i:i }; }).filter(function(o){
       return !o.t.done && isDueToday(o.t);
@@ -1359,7 +1384,6 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   }
   function overdueCount(){ return tasks.filter(function(t){ return !t.done && t.due && diffDays(t.due) < 0; }).length; }
   function dueTodayCount(){ return tasks.filter(function(t){ return !t.done && t.due && diffDays(t.due) === 0; }).length; }
-  function soonCount(){ return tasks.filter(isDueSoon).length; }
 
   function dueInfo(t){
     if(!t.due) return { label:'기한 없음', cls:'future', state:'' };
@@ -1448,14 +1472,14 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   function renderKPI(){
     var tl = todayList().length;
     var open = openTasks().length;
-    var soon = soonCount();
+    var over = overdueCount();
     var withTasks = stores.filter(function(s){
       return tasks.some(function(t){ return keyOf(t.store) === keyOf(s) && !t.done; });
     }).length;
     var data = [
       { key:'today', label:'오늘 할 일', icon:I.tasks, tone:'blue', value:tl, unit:'건', sub:'오늘 마감 <b>' + dueTodayCount() + '건</b>', go:'업무 목록으로' },
       { key:'open', label:'미완료 업무', icon:I.clock, tone:'violet', value:open, unit:'건', sub:'전체 ' + tasks.length + '건 중', go:'미완료 보기' },
-      { key:'soon', label:'마감 지남 · 임박', icon:I.alert, tone:'amber', value:soon, unit:'건', sub:'지난 업무 <b>' + overdueCount() + '건</b> 포함', go:'마감 임박 보기' },
+      { key:'overdue', label:'마감 지남', icon:I.alert, tone:'amber', value:over, unit:'건', sub:'오늘·임박 업무는 빼고', go:'마감 지남 보기' },
       { key:'stores', label:'등록 매장', icon:I.store, tone:'green', value:stores.length, unit:'곳', sub:'업무 있는 매장 ' + withTasks + '곳', go:'매장 목록으로' }
     ];
     var grid = document.getElementById('kpiGrid');
@@ -1503,7 +1527,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 
     var box = document.getElementById('todayList');
     if(!list.length){
-      box.innerHTML = '<div class="empty-box"><p class="hint">오늘 마감인 업무가 없습니다. 마감이 지난 일은 ‘마감 지남 · 임박’ 카드에서 확인하세요.</p></div>';
+      box.innerHTML = '<div class="empty-box"><p class="hint">오늘 마감인 업무가 없습니다. 마감이 지난 일은 ‘마감 지남’ 카드에서 확인하세요.</p></div>';
     } else {
       box.innerHTML = list.slice(0, 6).map(function(o){ return taskHTML(o.t, o.i); }).join('') +
         (list.length > 6 ? '<button class="link-more more-link" data-go="tasks">' + (list.length - 6) + '건 더 보기</button>' : '');
@@ -1587,7 +1611,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   function taskMatchesFilter(t){
     if(taskFilter === 'todo') return !t.done;
     if(taskFilter === 'today') return !t.done && isDueToday(t);
-    if(taskFilter === 'soon') return isDueSoon(t);
+    if(taskFilter === 'overdue') return isOverdue(t);
     if(taskFilter === 'done') return Boolean(t.done);
     return true;
   }
@@ -1597,12 +1621,12 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var open = openTasks().length;
     var todayN = todayList().length;
     var done = total - open;
-    var soonN = soonCount();
+    var overN = overdueCount();
     var items = [
       { key:'all', label:'전체', n:total },
       { key:'todo', label:'미완료', n:open },
       { key:'today', label:'오늘 할 일', n:todayN },
-      { key:'soon', label:'마감 지남·임박', n:soonN },
+      { key:'overdue', label:'마감 지남', n:overN },
       { key:'done', label:'완료', n:done }
     ];
     document.getElementById('taskFilters').innerHTML = items.map(function(f){
@@ -1616,7 +1640,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
       var t = o.t;
       if(q && (t.store + ' ' + t.task).toLowerCase().indexOf(q) < 0) return false;
       return taskMatchesFilter(t);
-    }).sort(cmpDueLatestFirst);
+    }).sort(taskFilter === 'todo' ? cmpRecordedLatestFirst : cmpDueLatestFirst);
     var box = document.getElementById('allTaskList');
     box.innerHTML = list.length
       ? list.map(function(o){ return taskHTML(o.t, o.i, { del:true }); }).join('')
@@ -2357,7 +2381,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
 
   function goFromKpi(kind){
     if(kind === 'stores'){ switchView('stores'); return; }
-    taskFilter = kind === 'today' ? 'today' : kind === 'open' ? 'todo' : kind === 'soon' ? 'soon' : 'all';
+    taskFilter = kind === 'today' ? 'today' : kind === 'open' ? 'todo' : (kind === 'overdue' || kind === 'soon') ? 'overdue' : 'all';
     setTaskView('list');
     switchView('tasks');
     renderAllTasks();
