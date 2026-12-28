@@ -444,19 +444,19 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   .task-foot .task-meta{margin-top:0}
   .check{width:21px;height:21px}
   .tabbar{
-    display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:2px;
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:0;
     position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:#fff;border-top:1.5px solid #cfe8f1;
     box-shadow:0 -8px 24px -12px rgba(15,23,42,.34),0 -1px 0 rgba(15,23,42,.06);
-    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
   }
   .tab{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    min-height:56px;padding:3px 2px;border-radius:14px;
-    font-size:13px;font-weight:700;line-height:1.35;color:#334155;letter-spacing:-.02em;transition:color .16s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;
+    min-height:54px;padding:3px 0;border-radius:12px;
+    font-size:11.5px;font-weight:700;line-height:1.3;color:#334155;letter-spacing:-.03em;transition:color .16s;
   }
-  .tab-ic{display:grid;place-items:center;width:50px;height:26px;border-radius:999px;transition:background .16s}
-  .tab svg{width:24px;height:24px;stroke-width:2.2}
+  .tab-ic{display:grid;place-items:center;width:42px;height:24px;border-radius:999px;transition:background .16s}
+  .tab svg{width:22px;height:22px;stroke-width:2.2}
   .tab.active{color:#0f766e}
   .tab.active .tab-ic{background:#ccfbf1}
   .tab.active svg{stroke-width:2.5}
@@ -483,9 +483,9 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   .toast{bottom:calc(104px + env(safe-area-inset-bottom));font-size:12.5px}
 }
 @media (max-width:380px){
-  .tab{font-size:12px;min-height:52px;gap:3px}
-  .tab-ic{width:46px;height:24px}
-  .tab svg{width:22px;height:22px}
+  .tab{font-size:11px;min-height:52px;gap:2px;letter-spacing:-.04em}
+  .tab-ic{width:40px;height:23px}
+  .tab svg{width:21px;height:21px}
   .kpi-value{font-size:25px}
 }
 
@@ -655,6 +655,129 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   .toolbar .filter-row:not(.scrollable) .fchip:last-child:nth-child(odd){grid-column:1 / -1;justify-content:center}
 }
 
+
+/* ================= 정산 탭 ================= */
+.settle-toolbar .search{flex:1 1 240px}
+.settle-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.settle-list-card{padding:14px 14px 12px;display:flex;flex-direction:column;max-height:calc(100vh - 190px);position:sticky;top:82px}
+.settle-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.settle-list-title{font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:#334155}
+.settle-list-count{font-size:11.5px;font-weight:700;color:var(--blue-600);background:var(--blue-50);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.settle-stores{display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:2px;min-height:0;-webkit-overflow-scrolling:touch}
+.settle-store{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#fbfefd;text-align:left;transition:.14s}
+.settle-store:hover{border-color:#b9e7e0;background:#f2fdfa}
+.settle-store .ss-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+.settle-store .ss-name{font-size:13px;font-weight:700;color:#16213a;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
+.settle-store .ss-tag{display:inline-flex;align-self:flex-start;font-size:10px;font-weight:700;border-radius:5px;padding:1px 5px;background:#eef2f6;color:#5b6b82}
+.settle-store .ss-amt{flex:none;font-size:11.5px;font-weight:700;color:#0f766e;font-variant-numeric:tabular-nums;white-space:nowrap}
+.settle-store.on{border-color:var(--aqua);background:#f0fdfa;box-shadow:0 0 0 2px rgba(13,148,136,.18)}
+.settle-empty{padding:24px 12px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+.sg-dang{background:#e0fbf4;color:#0f766e}
+.sg-gita{background:#eef2ff;color:#4338ca}
+.sg-jache{background:#fff7ed;color:#c2410c}
+.sg-daeri{background:#f5f3ff;color:#6d28d9}
+
+.settle-detail{display:flex;flex-direction:column;gap:14px;min-width:0;scroll-margin-top:74px}
+.settle-detail-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:20px 22px 22px;min-width:0}
+.settle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.settle-head-main{min-width:0}
+.settle-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.settle-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:#f1f5f9;color:#475569}
+.settle-name{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.settle-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.settle-print-btn{flex:none;height:38px;padding:0 14px}
+.settle-print-btn svg{width:16px;height:16px}
+.settle-note{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;color:#92400e;line-height:1.55;margin-bottom:14px;word-break:keep-all;overflow-wrap:anywhere}
+.settle-note b{flex:none;color:#b45309}
+.settle-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.settle-kpi{background:linear-gradient(160deg,#f0fdfa,#fff 70%);border:1px solid var(--line);border-radius:14px;padding:12px 13px 11px;min-width:0}
+.settle-kpi .sk-label{font-size:11.5px;font-weight:700;color:#5b6b82;line-height:1.35}
+.settle-kpi .sk-value{display:flex;align-items:baseline;gap:2px;margin-top:7px;font-size:16.5px;font-weight:700;letter-spacing:-.035em;color:#0b1220;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.settle-kpi .sk-value.xlong{font-size:14.5px;letter-spacing:-.045em}
+.settle-kpi .sk-value.txt{font-size:16px;letter-spacing:-.03em}
+.settle-kpi .sk-value .unit{font-size:11.5px;font-weight:700;color:#7c8aa0;letter-spacing:-.01em;margin-left:1px}
+.settle-kpi .sk-sub{font-size:10.5px;color:var(--muted-2);margin-top:4px;line-height:1.35}
+.settle-kpi.k-total .sk-value{color:#0f766e}
+.settle-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:#1e293b;margin:0 0 9px}
+.settle-section-title small{font-size:11px;font-weight:600;color:var(--muted-2)}
+.settle-chart{display:flex;align-items:stretch;gap:8px;background:#f8fdfc;border:1px solid var(--line-2);border-radius:14px;padding:12px 10px 10px;margin-bottom:8px;min-width:0}
+.sbar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.sbar-val{font-size:11px;font-weight:700;color:#0f766e;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2;min-height:14px}
+.sbar-val.neg{color:#dc2626}
+.sbar-track{position:relative;width:100%;height:150px}
+.sbar-zero{position:absolute;left:0;right:0;height:1px;background:#cbd5e1;z-index:1}
+.sbar-fill{position:absolute;left:50%;transform:translateX(-50%);width:min(56%,42px);border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#2dd4bf 0%,#0d9488 100%);box-shadow:0 6px 12px -8px rgba(13,148,136,.7);z-index:2}
+.sbar-fill.neg{border-radius:2px 2px 6px 6px;background:repeating-linear-gradient(135deg,#fda4af 0 6px,#fb7185 6px 12px);box-shadow:none}
+.sbar-label{display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:11.5px;font-weight:700;color:#475569}
+.sbar-label small{font-size:9.5px;font-weight:700;color:var(--muted-2);line-height:1.1}
+.settle-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.settle-legend span{display:inline-flex;align-items:center;gap:5px}
+.settle-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:linear-gradient(180deg,#2dd4bf,#0d9488)}
+.settle-legend i.neg{background:repeating-linear-gradient(135deg,#fda4af 0 3px,#fb7185 3px 6px)}
+.settle-table-wrap{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.settle-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.settle-table th{background:#f0fdfa;color:#0f5f58;font-size:11.5px;font-weight:700;padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.settle-table th:first-child,.settle-table td:first-child{text-align:center}
+.settle-table td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line-2);color:#1e293b;white-space:nowrap}
+.settle-table tr:last-child td{border-bottom:0}
+.settle-table td.neg{color:#dc2626}
+.settle-table tr.total td{background:#ecfdf5;font-weight:800;color:#0f172a;border-top:1.5px solid #99f6e4}
+.settle-table tr.total td:first-child{color:#0f766e}
+.settle-table .m-emp{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);line-height:1}
+
+@media (max-width:979px){
+  .settle-layout{display:flex;flex-direction:column;gap:12px}
+  .settle-detail{order:-1;width:100%}
+  .settle-list-card{position:static;max-height:none;min-height:0;width:100%;padding:12px 12px 10px}
+  .settle-stores{max-height:340px}
+  .settle-toolbar .filter-row.scrollable{flex-wrap:wrap;overflow:visible;width:100%;gap:6px;-webkit-mask-image:none;mask-image:none}
+  .settle-toolbar .filter-row .fchip{flex:none}
+  .settle-detail-card{padding:16px 15px 17px}
+  .settle-name{font-size:18px}
+  .settle-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .settle-kpi{padding:10px 11px 9px;border-radius:12px}
+  .settle-kpi .sk-value{font-size:18px}
+  .settle-kpi .sk-value.xlong{font-size:15.5px}
+  .settle-kpi .sk-value.txt{font-size:14.5px}
+  .settle-kpi .sk-sub{font-size:10px}
+  .sbar-track{height:120px}
+  .sbar{gap:4px}
+  .sbar-val{font-size:10px}
+  .sbar-label{font-size:10.5px}
+  .settle-chart{gap:4px;padding:10px 6px 8px}
+  .settle-table{font-size:11.5px}
+  .settle-table th{font-size:10.5px;padding:8px 5px}
+  .settle-table td{padding:8px 5px}
+  .settle-table th:first-child,.settle-table td:first-child{padding-left:6px;padding-right:4px}
+  .settle-print-btn{height:34px;padding:0 10px;font-size:12.5px}
+  .settle-badges{margin-bottom:5px}
+}
+@media (max-width:380px){
+  .settle-kpi .sk-value{font-size:16.5px}
+  .settle-kpi .sk-value.xlong{font-size:14.5px}
+  .settle-kpi .sk-value.txt{font-size:13.5px}
+  .settle-table{font-size:10.5px}
+  .settle-table th{font-size:10px;padding:7px 3px}
+  .settle-table td{padding:7px 3px}
+  .settle-table .m-emp{font-size:9px}
+  .settle-print-btn{padding:0 9px;font-size:12px}
+}
+
+/* ---------- 정산 탭 인쇄 (점포 상세 카드만 A4 1장) ---------- */
+@media print{
+  @page{size:A4 portrait;margin:11mm}
+  html,body{background:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  .sidebar,.topbar,.tabbar,.toast,.modal,.settle-pagehead,.settle-toolbar,.settle-list-card,.settle-print-btn{display:none !important}
+  .app,.main{display:block !important;min-height:0 !important}
+  .content{padding:0 !important;max-width:none !important;margin:0 !important}
+  .view{display:none !important}
+  [data-view-panel="settle"]{display:block !important}
+  .settle-layout{display:block !important}
+  .settle-detail{display:block !important}
+  .settle-detail-card{border:1px solid #94a3b8 !important;border-radius:0 !important;box-shadow:none !important;padding:13px 15px 15px !important}
+  .settle-chart,.settle-kpis,.settle-table-wrap{break-inside:avoid}
+  .settle-detail{scroll-margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -692,6 +815,10 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
       <button class="nav-item" data-go="skills">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 18.2h5.6"/><path d="M10.3 21h3.4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2v.3h5.2v-.3c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg>
         <span>영업 스킬</span><span class="nav-count" id="navSkills">0</span>
+      </button>
+      <button class="nav-item" data-go="settle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.6h11.6v16.8l-2.9-1.7-2.9 1.7-2.9-1.7L6.2 20.4z"/><path d="M9.2 8.4h5.6M9.2 12h5.6"/></svg>
+        <span>정산</span>
       </button>
       <div class="nav-sep"></div>
       <button class="nav-item" data-go="backup">
@@ -977,6 +1104,40 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         <div class="skill-grid" id="skillGrid"></div>
       </section>
 
+      <!-- ===== 정산 ===== -->
+      <section class="view" data-view-panel="settle">
+        <div class="page-head settle-pagehead">
+          <div>
+            <div class="eyebrow">정산</div>
+            <h1>점포별 정산</h1>
+            <p class="page-sub">점포를 고르면 2026년 7~11월 <b>원 매출·비용매출·여사급여</b>를 한눈에 보여줍니다. <b id="settleStoreTotal">86</b>곳.</p>
+          </div>
+        </div>
+        <div class="card toolbar settle-toolbar">
+          <div class="filter-row scrollable" id="settleFilters">
+            <button type="button" class="fchip active" data-settle-group="담당">담당 <b>37</b></button>
+            <button type="button" class="fchip" data-settle-group="전체">전체 <b>86</b></button>
+            <button type="button" class="fchip" data-settle-group="기타농협">기타농협 <b>32</b></button>
+            <button type="button" class="fchip" data-settle-group="자체">자체 <b>8</b></button>
+            <button type="button" class="fchip" data-settle-group="대리점">대리점 <b>9</b></button>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.4 4.4"/></svg>
+            <input id="settleSearch" type="search" placeholder="점명 검색 (예: 사직, 응암, 북서울)" autocomplete="off">
+          </label>
+        </div>
+        <div class="settle-layout">
+          <aside class="card settle-list-card">
+            <div class="settle-list-head">
+              <span class="settle-list-title" id="settleListTitle">담당 점포</span>
+              <span class="settle-list-count" id="settleListCount">37곳</span>
+            </div>
+            <div class="settle-stores" id="settleStoreList"></div>
+          </aside>
+          <section class="settle-detail" id="settleDetail" aria-live="polite"></section>
+        </div>
+      </section>
+
       <!-- ===== 백업 / 복원 ===== -->
       <section class="view" data-view-panel="backup">
         <div class="page-head">
@@ -1046,7 +1207,11 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
         <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 18.2h5.6"/><path d="M10.3 21h3.4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2v.3h5.2v-.3c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg></span>
         영업스킬
       </button>
-      <!-- 백업은 상단 헤더의 '백업' 버튼으로 이동 (모바일 탭은 5개로 유지) -->
+      <button class="tab" data-go="settle">
+        <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.6h11.6v16.8l-2.9-1.7-2.9 1.7-2.9-1.7L6.2 20.4z"/><path d="M9.2 8.4h5.6M9.2 12h5.6"/></svg></span>
+        정산
+      </button>
+      <!-- 백업은 상단 헤더의 '백업' 버튼으로 이동 (모바일 탭은 6개로 유지) -->
     </nav>
   </div>
 </div>
@@ -1139,6 +1304,13 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   var calMonth = 0;
   var calSelected = '';
   var reminderClosed = false;
+
+  /* ================= 정산 데이터 (2026년 7~11월 · 86곳) ================= */
+  var SETTLE_DATA = [{"g":"담당","n":"(주)농협유통고덕점","e":[5790684,4655609,5497195,5884461,5780907],"c":[0,0,0,0,0],"pay":500000,"note":""},{"g":"담당","n":"(주)농협유통대전점(식자재)","e":[1747835,4052490,1726908,766539,3253659],"c":[0,0,0,0,0],"pay":100000,"note":""},{"g":"담당","n":"(주)농협유통둔촌포레온점","e":[2850360,3192854,1605900,1479449,5456959],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"담당","n":"(주)농협유통상계점","e":[6598365,-83006,1584913,2407779,3981098],"c":[109980,0,0,0,204500],"pay":"없음(종료)","note":"급여변동: 7월:145만 → 9·10·11월:없음"},{"g":"담당","n":"(주)농협유통수서점","e":[1767052,2196036,2767852,913077,483448],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"담당","n":"(주)농협유통양재점","e":[557720,404992,685359,747248,1772404],"c":[0,0,0,0,0],"pay":"기표10%","note":""},{"g":"담당","n":"(주)농협유통양재식재료전문매장","e":[10283003,7591943,8402497,7887061,8963889],"c":[0,0,0,0,0],"pay":1300000,"note":""},{"g":"담당","n":"(주)농협유통창동유통센터(소매)","e":[434704,487357,959063,468537,831330],"c":[0,0,0,0,0],"pay":200000,"note":""},{"g":"담당","n":"(주)농협유통창동유통센터(식자재)","e":[4634952,5393437,4691774,4917765,8377916],"c":[0,0,0,0,0],"pay":700000,"note":""},{"g":"담당","n":"(주)농협유통청주점(소매)","e":[10198952,5629832,12962754,7203520,12162509],"c":[0,0,0,0,0],"pay":800000,"note":""},{"g":"담당","n":"(주)농협유통청주점(식자재)","e":[7761136,6280453,7903394,6186240,7849366],"c":[0,0,0,0,0],"pay":750000,"note":""},{"g":"담당","n":"(주)농협하나로유통고양점(소매)","e":[1090360,592730,329910,1025407,1038320],"c":[0,0,0,0,0],"pay":"기표8%","note":"급여변동: 7·9·10월:40만 → 11월:기표8%"},{"g":"담당","n":"(주)농협하나로유통고양점(식자재)","e":[22122042,18892618,19850610,20516762,19041208],"c":[0,0,0,0,0],"pay":1200000,"note":"급여변동: 7·9·10월:170만 → 11월:120만"},{"g":"담당","n":"(주)농협하나로유통삼송점(소매)","e":[1545169,747613,1402469,535646,1005650],"c":[0,0,0,0,0],"pay":300000,"note":""},{"g":"담당","n":"(주)농협하나로유통성남점(소매)","e":[466645,917612,767386,448427,1243704],"c":[0,0,0,0,0],"pay":200000,"note":""},{"g":"담당","n":"(주)농협하나로유통성남점(식자재)","e":[10480096,10728117,13460614,10653443,13039916],"c":[0,0,0,0,0],"pay":1450000,"note":""},{"g":"담당","n":"(주)농협하나로유통수원점(소매)","e":[27537,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"담당","n":"(주)농협하나로유통수원점(식자재)","e":[11247430,9853189,13289821,8511928,17237987],"c":[0,0,0,0,0],"pay":1200000,"note":""},{"g":"담당","n":"(서울)강남농협하나로마트본점","e":[2076228,377846,2060533,908028,1789541],"c":[508800,120000,76000,311400,678400],"pay":400000,"note":""},{"g":"담당","n":"(서울)강남농협하나로마트 내곡점","e":[3469296,2302485,2771499,1471380,2820510],"c":[923120,1257480,89600,1535620,170480],"pay":600000,"note":""},{"g":"담당","n":"(서울)강남농협하나로마트 청계산역점","e":[2247015,2231109,2946420,1579915,3743749],"c":[644784,1116764,566532,206664,497180],"pay":400000,"note":""},{"g":"담당","n":"군자농협하나로마트대부점","e":[18525357,18029955,16717106,19076374,13575824],"c":[96824,112500,244500,75000,180512],"pay":600000,"note":""},{"g":"담당","n":"금사농협하나로마트","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"담당","n":"남서울농협하나로마트남성점","e":[1550309,1190632,1385150,739005,1352196],"c":[1155600,942000,376500,1289400,205600],"pay":200000,"note":""},{"g":"담당","n":"동서울농협하나로마트장안점","e":[2171206,4453874,1707976,2557274,2512226],"c":[0,-81120,19420,0,19420],"pay":"","note":""},{"g":"담당","n":"모현농협하나로마트","e":[2211605,2149372,3306176,3565577,2607610],"c":[63000,436800,0,0,0],"pay":"","note":""},{"g":"담당","n":"별내농협하나로마트본점","e":[-1300,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"담당","n":"북서울농협하나로마트","e":[3865705,3741634,3360441,2961767,5613299],"c":[153200,85600,0,0,100160],"pay":600000,"note":""},{"g":"담당","n":"서서울농협하나로마트사직점","e":[-4740982,7507349,6504086,3054660,6165848],"c":[2422154,2294660,3127200,2775480,2428084],"pay":"없음(종료)","note":"비용합산(농산, 정육) / 급여변동: 7월:150만 → 9·10·11월:없음"},{"g":"담당","n":"서서울농협하나로마트상암점","e":[6598396,6812973,7035243,9102885,8640963],"c":[1097720,1694320,2033520,2034170,3249120],"pay":850000,"note":"비용합산(농산, 정육)"},{"g":"담당","n":"서서울농협하나로마트광흥창역점","e":[4920526,4224234,7566911,5336307,5305957],"c":[3149740,2574020,4413980,1639820,3516870],"pay":800000,"note":"비용합산(농산, 정육)"},{"g":"담당","n":"서서울농협하나로마트응암점","e":[1560419,6683960,3812004,3521609,5178569],"c":[3325828,2976535,4991380,3199740,4696192],"pay":200000,"note":"비용합산(농산, 정육, 두레방앗간)"},{"g":"담당","n":"장흥농협하나로마트","e":[1104824,1759294,792355,591780,1628900],"c":[0,0,686200,0,0],"pay":"기표10%","note":""},{"g":"담당","n":"장흥농협하나로마트송추점","e":[919167,603610,423080,881906,457810],"c":[0,0,0,30400,371200],"pay":"기표10%","note":""},{"g":"담당","n":"진건농협하나로마트","e":[4956643,6616106,6138759,4211434,9070136],"c":[1161255,927600,5188865,611000,454195],"pay":700000,"note":"급여변동: 7월:150만 → 9·10·11월:70만"},{"g":"담당","n":"화도농협하나로마트","e":[4566228,6882808,6179077,6557762,10096161],"c":[585200,1213400,2497420,815380,925280],"pay":900000,"note":""},{"g":"담당","n":"흥천농협하나로마트","e":[7293319,2308510,3011638,1805990,4782467],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"김화농협하나로마트본점","e":[11134204,15454856,10501816,10891912,13289704],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"아산원예농협하나로클럽","e":[12241051,2112330,6410602,4165035,5376317],"c":[717952,834685,949644,753702,119200],"pay":900000,"note":""},{"g":"기타농협","n":"연천농협하나로마트","e":[5548647,6496832,5267260,7394374,4682301],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"배방농협하나로마트연화점","e":[1892777,8862225,5729488,5087277,6385943],"c":[0,0,0,0,0],"pay":"기표7%","note":""},{"g":"기타농협","n":"전곡농협하나로마트백학점","e":[5181925,6289272,4605835,4731210,7103661],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"파주농협하나로마트","e":[4048173,3961021,3946941,4603057,5404560],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"북파주농협하나로마트적성점","e":[3017272,3909185,2929982,3905401,5993534],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"아산원예농협하나로마트모종점","e":[1266169,-223760,5335606,3649202,7249135],"c":[0,36000,0,0,694250],"pay":200000,"note":""},{"g":"기타농협","n":"대전충남우유농협하나로마트백제점","e":[2554380,1096008,1769375,5471968,4059097],"c":[169110,128040,319450,89000,63000],"pay":"기표5%","note":""},{"g":"기타농협","n":"포곡농협하나로마트","e":[0,0,0,0,0],"c":[2973840,1428100,4946080,-112630,3452760],"pay":"","note":"비용합산(포곡농협하나로마트-정육)"},{"g":"기타농협","n":"월롱농협하나로마트","e":[2418994,1957224,1292245,2565006,2459614],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"(주)농협유통부산점","e":[2027355,2815989,1399838,2215664,2058155],"c":[0,0,0,0,0],"pay":"기표8%","note":""},{"g":"기타농협","n":"지도농협하나로마트화정점","e":[1407185,1926491,1985158,1850203,2602513],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"지도농협로컬푸드직매장무원점","e":[1609502,1682566,1071147,804474,1564579],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"양주유통센터(소매)","e":[2325390,1314081,1444720,666332,903043],"c":[0,0,0,0,0],"pay":"없음(종료)","note":"급여변동: 7·9·10월:90만 → 11월:없음"},{"g":"기타농협","n":"연천농협하나로마트신서점","e":[1140165,2250618,985850,2006740,258],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"탄현농협하나로마트본점","e":[1062889,372137,1112359,1066017,1325165],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"지도농협화수경제사업소","e":[304900,1427259,584565,187750,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"평택축협유통사업본부-안중","e":[0,0,0,0,0],"c":[0,0,1730000,0,0],"pay":"","note":""},{"g":"기타농협","n":"북파주농협하나로마트파평점","e":[253748,304072,265816,597170,233733],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"북파주농협하나로마트","e":[461450,90420,531300,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"임진농협하나로마트","e":[0,570480,318844,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"포곡농협경제사업장","e":[0,0,0,0,0],"c":[0,315000,74500,0,0],"pay":"","note":""},{"g":"기타농협","n":"(주)농협하나로유통동탄점(소매)","e":[133930,158900,0,0,0],"c":[0,0,0,0,0],"pay":"없음(종료)","note":"급여변동: 7·9·10월:10만 → 11월:없음"},{"g":"기타농협","n":"(주)농협유통대전점(소매)","e":[93820,76240,51900,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"배방농협하나로마트","e":[0,0,0,0,0],"c":[0,187600,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"남서울농협하나로마트이수점","e":[0,0,137160,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"공근농업협동조합(서울강남본점)","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"군자농협하나로마트본점","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"동서울농협하나로마트신내점","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"수지농협풍덕천지점","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"기타농협","n":"진건농업협동조합(경제)","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"자체","n":"코아상사","e":[0,191400,0,0,0],"c":[808900,0,633200,275400,891200],"pay":"","note":""},{"g":"자체","n":"주식회사 거성","e":[0,0,0,0,0],"c":[0,0,806400,0,677900],"pay":"","note":""},{"g":"자체","n":"새암농장","e":[0,0,0,0,0],"c":[0,0,400000,0,400000],"pay":"","note":""},{"g":"자체","n":"(주)리진","e":[0,0,0,0,0],"c":[228400,0,456800,0,0],"pay":"","note":""},{"g":"자체","n":"두레우가-상암","e":[0,0,0,0,0],"c":[332500,0,0,0,193900],"pay":"","note":""},{"g":"자체","n":"현금매출","e":[0,30000,0,0,0],"c":[51000,0,5500,126200,0],"pay":"","note":""},{"g":"자체","n":"만복종합상사","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"자체","n":"쌍용수산(사직점)","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""},{"g":"대리점","n":"명성물산-김해","e":[0,0,0,0,0],"c":[2083000,0,0,0,4012800],"pay":"","note":""},{"g":"대리점","n":"(유)다모아유통","e":[0,0,0,0,0],"c":[1020300,0,757400,463200,1166600],"pay":"","note":""},{"g":"대리점","n":"영진물류","e":[0,0,0,0,0],"c":[0,0,0,2558400,0],"pay":"","note":""},{"g":"대리점","n":"대광","e":[0,267400,0,0,0],"c":[397400,0,570400,623000,471500],"pay":"","note":""},{"g":"대리점","n":"(주)대양종합물류","e":[0,0,0,0,0],"c":[389400,0,0,812100,0],"pay":"","note":""},{"g":"대리점","n":"SKL우성유통","e":[0,230800,0,0,0],"c":[296000,0,233200,197200,150000],"pay":"","note":""},{"g":"대리점","n":"세정물류","e":[0,0,0,0,0],"c":[93600,0,201000,0,93600],"pay":"","note":""},{"g":"대리점","n":"(주)다음유통","e":[0,170800,0,0,0],"c":[0,0,0,175000,0],"pay":"","note":""},{"g":"대리점","n":"영남산업","e":[0,0,0,0,0],"c":[0,0,0,0,0],"pay":"","note":""}];
+  var SETTLE_MONTHS = ['7월', '8월', '9월', '10월', '11월'];
+  var settleGroup = '담당';
+  var settleQuery = '';
+  var settleSelected = SETTLE_DATA.length ? SETTLE_DATA[0].n : '';
 
   /* ================= 아이콘 ================= */
   var I = {
@@ -2523,8 +2695,177 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     reader.readAsText(file);
   }
 
+  /* ================= 정산 탭 ================= */
+  function settleGroupClass(g){
+    if(g === '담당') return 'dang';
+    if(g === '기타농협') return 'gita';
+    if(g === '자체') return 'jache';
+    return 'daeri';
+  }
+  function settleFind(name){
+    for(var i = 0; i < SETTLE_DATA.length; i++){
+      if(SETTLE_DATA[i].n === name) return SETTLE_DATA[i];
+    }
+    return null;
+  }
+  function settleNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+  function settleTotal(st){
+    var sum = 0;
+    for(var i = 0; i < 5; i++) sum += settleNum(st.e[i]) + settleNum(st.c[i]);
+    return sum;
+  }
+  function settleFmt(v){
+    var n = Math.round(Number(v) || 0);
+    return n.toLocaleString('ko-KR');
+  }
+  function settleShort(v){
+    var n = Math.round(Number(v) || 0);
+    var a = Math.abs(n);
+    if(a >= 10000) return (n < 0 ? '-' : '') + Math.round(a / 10000).toLocaleString('ko-KR') + '만';
+    return settleFmt(n);
+  }
+  function settleValCls(s){ return String(s).length >= 11 ? ' xlong' : ''; }
+  function settleFiltered(){
+    var q = settleQuery.trim().toLowerCase();
+    return SETTLE_DATA.filter(function(st){
+      if(settleGroup !== '전체' && st.g !== settleGroup) return false;
+      if(q && st.n.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function renderSettleList(){
+    var box = document.getElementById('settleStoreList');
+    if(!box) return;
+    var list = settleFiltered();
+    var title = document.getElementById('settleListTitle');
+    var cnt = document.getElementById('settleListCount');
+    if(title) title.textContent = (settleGroup === '전체' ? '전체 점포' : settleGroup + ' 점포') + (settleQuery.trim() ? ' · 검색 결과' : '');
+    if(cnt) cnt.textContent = list.length + '곳';
+    document.querySelectorAll('[data-settle-group]').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-settle-group') === settleGroup);
+    });
+    if(!list.length){
+      box.innerHTML = '<div class="settle-empty">검색 결과가 없습니다.<br>점명을 줄이거나 <b>전체</b> 칩을 눌러 보세요.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(st){
+      var gcls = settleGroupClass(st.g);
+      return '<button type="button" class="settle-store' + (st.n === settleSelected ? ' on' : '') + '" data-settle-store="' + esc(st.n) + '">' +
+        '<span class="ss-main"><span class="ss-tag sg-' + gcls + '">' + esc(st.g) + '</span>' +
+        '<span class="ss-name">' + esc(st.n) + '</span></span>' +
+        '<span class="ss-amt">' + esc(settleShort(settleTotal(st))) + '</span></button>';
+    }).join('');
+  }
+  function settlePayView(pay){
+    if(typeof pay === 'number' && isFinite(pay)) return { value: settleFmt(pay), unit: '원', cls: '' };
+    var s = String(pay == null ? '' : pay).trim();
+    if(!s) return { value: '—', unit: '', cls: ' txt' };
+    return { value: s, unit: '', cls: ' txt' };
+  }
+  function settleRateView(st, avg){
+    var pay = st.pay;
+    if(typeof pay === 'number' && isFinite(pay)){
+      if(avg > 0) return { value: (pay / avg * 100).toFixed(1), unit: '%', sub: '급여 ÷ 월평균 매출' };
+      return { value: '—', unit: '', sub: '매출 0 이하' };
+    }
+    var s = String(pay == null ? '' : pay).trim();
+    var m = s.match(/^기표\s*([\d.]+)\s*%$/);
+    if(m) return { value: m[1], unit: '%', sub: '기표 방식' };
+    if(s.indexOf('없음') >= 0) return { value: '—', unit: '', sub: '급여 종료' };
+    return { value: '—', unit: '', sub: '급여 정보 없음' };
+  }
+  function renderSettleDetail(){
+    var box = document.getElementById('settleDetail');
+    if(!box) return;
+    var st = settleFind(settleSelected) || SETTLE_DATA[0];
+    if(!st){ box.innerHTML = ''; return; }
+    settleSelected = st.n;
+    var e = [], c = [], sum = [], i;
+    var totE = 0, totC = 0, totS = 0;
+    for(i = 0; i < 5; i++){
+      e.push(settleNum(st.e[i])); c.push(settleNum(st.c[i])); sum.push(e[i] + c[i]);
+      totE += e[i]; totC += c[i]; totS += sum[i];
+    }
+    var avg = Math.round(totS / 5);
+    var payV = settlePayView(st.pay);
+    var rateV = settleRateView(st, totS / 5);
+    var gcls = settleGroupClass(st.g);
+    var note = String(st.note == null ? '' : st.note).trim();
+
+    var maxPos = 0, maxNeg = 0;
+    for(i = 0; i < 5; i++){
+      if(sum[i] > maxPos) maxPos = sum[i];
+      if(-sum[i] > maxNeg) maxNeg = -sum[i];
+    }
+    var spanV = maxPos + maxNeg;
+    if(spanV <= 0) spanV = 1;
+    var zeroTop = maxPos / spanV * 100;
+    var barsHtml = SETTLE_MONTHS.map(function(lbl, idx){
+      var val = sum[idx];
+      var pct = Math.abs(val) / spanV * 100;
+      var neg = val < 0;
+      var style = neg ? ('top:' + zeroTop.toFixed(2) + '%;height:' + pct.toFixed(2) + '%;')
+                      : ('bottom:' + (100 - zeroTop).toFixed(2) + '%;height:' + pct.toFixed(2) + '%;');
+      var sub = idx === 1 ? '<small>ERP</small>' : '<small>&nbsp;</small>';
+      return '<div class="sbar" title="' + esc(lbl + ' 합산금액 ' + settleFmt(val) + '원') + '">' +
+        '<span class="sbar-val' + (neg ? ' neg' : '') + '">' + esc(settleShort(val)) + '</span>' +
+        '<div class="sbar-track"><span class="sbar-zero" style="top:' + zeroTop.toFixed(2) + '%"></span>' +
+        '<span class="sbar-fill' + (neg ? ' neg' : '') + '" style="' + style + '"></span></div>' +
+        '<span class="sbar-label"><span>' + esc(lbl) + '</span>' + sub + '</span></div>';
+    }).join('');
+
+    var rowsHtml = e.map(function(ev, idx){
+      var cv = c[idx], sv = sum[idx];
+      return '<tr><td>' + esc(SETTLE_MONTHS[idx]) + (idx === 1 ? '<span class="m-emp">ERP</span>' : '') + '</td>' +
+        '<td' + (ev < 0 ? ' class="neg"' : '') + '>' + esc(settleFmt(ev)) + '</td>' +
+        '<td' + (cv < 0 ? ' class="neg"' : '') + '>' + esc(settleFmt(cv)) + '</td>' +
+        '<td' + (sv < 0 ? ' class="neg"' : '') + '>' + esc(settleFmt(sv)) + '</td></tr>';
+    }).join('');
+    rowsHtml += '<tr class="total"><td>5개월 합계</td><td>' + esc(settleFmt(totE)) + '</td><td>' + esc(settleFmt(totC)) + '</td><td>' + esc(settleFmt(totS)) + '</td></tr>';
+
+    box.innerHTML =
+      '<div class="settle-detail-card">' +
+        '<div class="settle-head">' +
+          '<div class="settle-head-main">' +
+            '<div class="settle-badges"><span class="settle-badge sg-' + gcls + '">' + esc(st.g) + '</span>' +
+            '<span class="settle-badge plain">2026년 7~11월</span></div>' +
+            '<div class="settle-name">' + esc(st.n) + '</div>' +
+            '<div class="settle-sub">단위: 원 (VAT 포함) · 8월은 ERP 반영 · 여사급여는 11월 월 기준</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-primary settle-print-btn" id="settlePrint" title="A4로 인쇄 / PDF 저장">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4.4h10V8"/><rect x="4" y="8" width="16" height="8.6" rx="2"/><path d="M7 14.4h10v5.2H7z"/></svg>인쇄하기</button>' +
+        '</div>' +
+        (note ? '<div class="settle-note"><b>비고</b><span>' + esc(note) + '</span></div>' : '') +
+        '<div class="settle-kpis">' +
+          '<div class="settle-kpi k-total"><div class="sk-label">5개월 합산 매출</div>' +
+            '<div class="sk-value' + settleValCls(settleFmt(totS)) + '">' + esc(settleFmt(totS)) + '<span class="unit">원</span></div>' +
+            '<div class="sk-sub">원 매출 + 비용매출</div></div>' +
+          '<div class="settle-kpi"><div class="sk-label">월평균 매출</div>' +
+            '<div class="sk-value' + settleValCls(settleFmt(avg)) + '">' + esc(settleFmt(avg)) + '<span class="unit">원</span></div>' +
+            '<div class="sk-sub">5개월 합산 기준</div></div>' +
+          '<div class="settle-kpi"><div class="sk-label">여사급여 (월 기준)</div>' +
+            '<div class="sk-value' + payV.cls + '">' + esc(payV.value) + (payV.unit ? '<span class="unit">' + esc(payV.unit) + '</span>' : '') + '</div>' +
+            '<div class="sk-sub">11월 월 기준</div></div>' +
+          '<div class="settle-kpi"><div class="sk-label">급여율 (월평균 대비)</div>' +
+            '<div class="sk-value' + (rateV.unit ? '' : ' txt') + '">' + esc(rateV.value) + (rateV.unit ? '<span class="unit">' + esc(rateV.unit) + '</span>' : '') + '</div>' +
+            '<div class="sk-sub">' + esc(rateV.sub) + '</div></div>' +
+        '</div>' +
+        '<div class="settle-section-title">월별 합산 매출 추이 <small>합산금액 기준 · 단위: 원</small></div>' +
+        '<div class="settle-chart">' + barsHtml + '</div>' +
+        '<div class="settle-legend"><span><i></i>양수(흑자)</span><span><i class="neg"></i>음수(적자)</span><span>막대 위 숫자는 만원 단위</span></div>' +
+        '<div class="settle-section-title">월별 상세 <small>원 매출 + 비용매출 = 합산금액</small></div>' +
+        '<div class="settle-table-wrap"><table class="settle-table">' +
+          '<thead><tr><th>월</th><th>원 매출</th><th>비용매출</th><th>합산금액</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody></table></div>' +
+      '</div>';
+  }
+  function renderSettle(){
+    renderSettleList();
+    renderSettleDetail();
+  }
+
   /* ================= 화면 전환 ================= */
-  var VIEW_TITLES = { home:'오늘 브리핑', tasks:'업무관리', stores:'업체 관리', notes:'특이사항', skills:'영업 스킬', backup:'백업 / 복원' };
+  var VIEW_TITLES = { home:'오늘 브리핑', tasks:'업무관리', stores:'업체 관리', notes:'특이사항', skills:'영업 스킬', settle:'정산', backup:'백업 / 복원' };
   function switchView(name){
     if(!VIEW_TITLES[name]) name = 'home';
     document.querySelectorAll('[data-view-panel]').forEach(function(p){
@@ -2541,6 +2882,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
     var tbBackup = document.querySelector('.tb-backup');
     if(tbBackup) tbBackup.classList.toggle('is-active', name === 'backup');
     if(name === 'backup') renderBackupSummary();
+    if(name === 'settle') renderSettle();
     window.scrollTo({ top:0, behavior:'auto' });
   }
 
@@ -2563,6 +2905,23 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   document.addEventListener('click', function(e){
     var el;
     if((el = e.target.closest('[data-go]'))){ switchView(el.getAttribute('data-go')); return; }
+    if((el = e.target.closest('[data-settle-group]'))){
+      settleGroup = el.getAttribute('data-settle-group');
+      var slist = settleFiltered();
+      if(slist.length && !slist.some(function(s){ return s.n === settleSelected; })) settleSelected = slist[0].n;
+      renderSettle();
+      return;
+    }
+    if((el = e.target.closest('[data-settle-store]'))){
+      settleSelected = el.getAttribute('data-settle-store');
+      renderSettle();
+      if(window.innerWidth <= 979){
+        var sd = document.getElementById('settleDetail');
+        if(sd && sd.scrollIntoView) sd.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+      return;
+    }
+    if(e.target.closest('#settlePrint')){ window.print(); return; }
     if((el = e.target.closest('[data-kpi]'))){ goFromKpi(el.getAttribute('data-kpi')); return; }
     if((el = e.target.closest('[data-task-view]'))){ setTaskView(el.getAttribute('data-task-view')); return; }
     if((el = e.target.closest('[data-cal-nav]'))){ shiftCalendar(+el.getAttribute('data-cal-nav')); return; }
@@ -2677,6 +3036,9 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   document.getElementById('skillSearch').addEventListener('input', function(e){
     skillQuery = e.target.value; renderSkills();
   });
+  document.getElementById('settleSearch').addEventListener('input', function(e){
+    settleQuery = e.target.value; renderSettleList();
+  });
   document.getElementById('noteStore').addEventListener('input', function(e){
     var key = noteKeyFor(e.target.value);
     document.getElementById('noteText').value = key ? notes[key] : '';
@@ -2707,6 +3069,7 @@ h1{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px;line-heig
   clearNoteForm();
   resetStoreForm();
   renderAll();
+  renderSettle();
   setTaskView('list');
   switchView('home');
 })();
